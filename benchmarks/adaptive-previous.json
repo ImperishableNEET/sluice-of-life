@@ -1,0 +1,298 @@
+{
+  "emulator": "JSNES 3.1.0",
+  "columns": [
+    32,
+    48
+  ],
+  "horizontalFovDegrees": 77.32,
+  "clockHz": 1789773,
+  "summary": {
+    "average": 10.3,
+    "minimum": 7.42,
+    "maximum": 15.02
+  },
+  "policy": {
+    "bridgeZoneColumns": 32,
+    "promoteMaxRenderVblanks": 6,
+    "promoteViews": 4,
+    "demoteMinRenderVblanks": 8,
+    "demoteViews": 3,
+    "retry": "Move 12 sixteenths of a world unit or turn six headings after a failed promotion."
+  },
+  "method": "Eight matched stationary poses, equally weighted after a 130-frame settling period. Visible nametable swaps determine fresh-view rates. Both adaptive modes and the locked 48-column build use the same field of view.",
+  "locked48Average": 8.4,
+  "measurements": [
+    {
+      "name": "Spillway head",
+      "mode": "adaptive32-48",
+      "pose": {
+        "chapter": 0,
+        "x": 181,
+        "y": 28,
+        "heading": 16,
+        "floor": 40,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 32
+      },
+      "n": 36,
+      "framesByColumns": {
+        "32": 36,
+        "48": 0,
+        "64": 0
+      },
+      "coreWindowCycles": 207388,
+      "raySamples": 374,
+      "viewsPerSecond": 8.52,
+      "settledColumns": 32,
+      "locked48ViewsPerSecond": 5.49
+    },
+    {
+      "name": "Under the bridge",
+      "mode": "adaptive32-48",
+      "pose": {
+        "chapter": 0,
+        "x": 181,
+        "y": 73,
+        "heading": 16,
+        "floor": 18,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 32
+      },
+      "n": 66,
+      "framesByColumns": {
+        "32": 66,
+        "48": 0,
+        "64": 0
+      },
+      "coreWindowCycles": 112508,
+      "raySamples": 166,
+      "viewsPerSecond": 15.02,
+      "settledColumns": 32,
+      "locked48ViewsPerSecond": 9.58
+    },
+    {
+      "name": "On the bridge",
+      "mode": "adaptive32-48",
+      "pose": {
+        "chapter": 0,
+        "x": 181,
+        "y": 73,
+        "heading": 32,
+        "floor": 72,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 12,
+        "gateTarget": 12,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 32
+      },
+      "n": 31,
+      "framesByColumns": {
+        "32": 31,
+        "48": 0,
+        "64": 0
+      },
+      "coreWindowCycles": 238893,
+      "raySamples": 457,
+      "viewsPerSecond": 7.42,
+      "settledColumns": 32,
+      "locked48ViewsPerSecond": 4.64
+    },
+    {
+      "name": "Floodgate shut",
+      "mode": "adaptive32-48",
+      "pose": {
+        "chapter": 1,
+        "x": 181,
+        "y": 85,
+        "heading": 16,
+        "floor": 10,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 48
+      },
+      "n": 54,
+      "framesByColumns": {
+        "32": 0,
+        "48": 54,
+        "64": 0
+      },
+      "coreWindowCycles": 140877,
+      "raySamples": 144,
+      "viewsPerSecond": 12.49,
+      "settledColumns": 48,
+      "locked48ViewsPerSecond": 12.58
+    },
+    {
+      "name": "Floodgate open",
+      "mode": "adaptive32-48",
+      "pose": {
+        "chapter": 1,
+        "x": 181,
+        "y": 88,
+        "heading": 16,
+        "floor": 8,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 12,
+        "gateTarget": 12,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 48
+      },
+      "n": 37,
+      "framesByColumns": {
+        "32": 0,
+        "48": 37,
+        "64": 0
+      },
+      "coreWindowCycles": 202582,
+      "raySamples": 280,
+      "viewsPerSecond": 8.72,
+      "settledColumns": 48,
+      "locked48ViewsPerSecond": 8.79
+    },
+    {
+      "name": "Mirror and reflected drone",
+      "mode": "adaptive32-48",
+      "pose": {
+        "chapter": 2,
+        "x": 146,
+        "y": 89,
+        "heading": 16,
+        "floor": 8,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 4,
+        "direct": 0,
+        "cast": 0,
+        "columns": 48
+      },
+      "n": 36,
+      "framesByColumns": {
+        "32": 0,
+        "48": 36,
+        "64": 0
+      },
+      "coreWindowCycles": 209230,
+      "raySamples": 299,
+      "viewsPerSecond": 8.45,
+      "settledColumns": 48,
+      "locked48ViewsPerSecond": 8.48
+    },
+    {
+      "name": "Lift at the upper dock",
+      "mode": "adaptive32-48",
+      "pose": {
+        "chapter": 3,
+        "x": 56,
+        "y": 69,
+        "heading": 16,
+        "floor": 40,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 48
+      },
+      "n": 44,
+      "framesByColumns": {
+        "32": 0,
+        "48": 44,
+        "64": 0
+      },
+      "coreWindowCycles": 170640,
+      "raySamples": 215,
+      "viewsPerSecond": 10.34,
+      "settledColumns": 48,
+      "locked48ViewsPerSecond": 10.41
+    },
+    {
+      "name": "Window shutter",
+      "mode": "adaptive32-48",
+      "pose": {
+        "chapter": 4,
+        "x": 119,
+        "y": 90,
+        "heading": 32,
+        "floor": 0,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 48
+      },
+      "n": 50,
+      "framesByColumns": {
+        "32": 50,
+        "48": 0,
+        "64": 0
+      },
+      "coreWindowCycles": 154023,
+      "raySamples": 292,
+      "viewsPerSecond": 11.41,
+      "settledColumns": 32,
+      "locked48ViewsPerSecond": 7.25
+    }
+  ]
+}

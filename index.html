@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Play Sluice 09 Live, an original first-person NES demo with a swinging floodgate, elevator, and real reflected rays.">
+  <meta property="og:title" content="Sluice 09 Live">
+  <meta property="og:description" content="Play the original NES ROM in your browser.">
+  <meta property="og:image" content="https://imperishableneet.github.io/sluice-09-live/media/security-mirror.png">
+  <meta name="theme-color" content="#0b1220">
+  <title>Sluice 09 Live</title>
+  <link rel="stylesheet" href="web/player.css">
+  <script defer src="web/vendor/jsnes-3.1.0.min.js"></script>
+  <script defer src="web/player.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Sluice 09 <span>Live</span></h1>
+      <p>IMPERISHABLE_NEET, 2026</p>
+    </header>
+    <div class="layout">
+      <section aria-label="Browser game">
+        <div class="cabinet">
+          <div id="screen" tabindex="0" aria-label="NES game screen"></div>
+          <div class="cover" id="cover">
+            <button id="play" class="accent" disabled>Loading ROM…</button>
+          </div>
+        </div>
+        <div class="player-tools">
+          <button id="pause" type="button" disabled>Pause</button>
+          <p id="status" role="status">Loading the credited NES ROM.</p>
+        </div>
+        <div class="controller" aria-label="On-screen controller">
+          <div class="dpad">
+            <button type="button" data-button="UP" aria-label="Move forward">↑</button>
+            <button type="button" data-button="LEFT" aria-label="Turn left">←</button>
+            <button type="button" data-button="DOWN" aria-label="Move backward">↓</button>
+            <button type="button" data-button="RIGHT" aria-label="Turn right">→</button>
+          </div>
+          <div class="actions">
+            <button type="button" data-button="B">B</button>
+            <button type="button" data-button="A">A</button>
+            <button type="button" data-button="SELECT">Select</button>
+            <button type="button" data-button="START">Start</button>
+            <button type="button" data-button="START B">Next checkpoint</button>
+          </div>
+        </div>
+      </section>
+      <aside>
+        <h2>Controls</h2>
+        <dl>
+          <div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move and turn</dd></div>
+          <div><dt><kbd>X</kbd></dt><dd>Fire / confirm</dd></div>
+          <div><dt><kbd>Z</kbd></dt><dd>Gate / shutter</dd></div>
+          <div><dt><kbd>Shift</kbd></dt><dd>Lift</dd></div>
+          <div><dt><kbd>Enter</kbd></dt><dd>Start / reset checkpoint</dd></div>
+          <div><dt><kbd>Enter</kbd> + <kbd>Z</kbd></dt><dd>Next checkpoint</dd></div>
+        </dl>
+        <p class="detail">A first-person NES room with a walkable spillway, a bridge, and a working security mirror.</p>
+        <nav aria-label="Project links">
+          <a href="release/sluice-09-live.nes" download>Download NES ROM</a>
+          <a href="media/mirror-first.mp4">Watch the reel</a>
+          <a href="https://github.com/ImperishableNEET/sluice-09-live">Source on GitHub</a>
+        </nav>
+      </aside>
+    </div>
+  </main>
+</body>
+</html>

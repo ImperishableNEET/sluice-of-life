@@ -1,0 +1,63 @@
+# Sluice 09 Live
+
+**IMPERISHABLE_NEET, 2026**
+
+Sluice 09 Live is a first-person rendering demo for an NTSC NES with an MMC3 cartridge. The NES CPU renders an original room with an overlook, stairs, a sloped spillway, and a bridge you can cross or walk beneath. The floodgate rotates and changes collision and sightlines. The mirror reflects the view around a blind corner, and the lift exposes a firing slot on the way down.
+
+**[Play in your browser](https://imperishableneet.github.io/sluice-09-live/)** · **[Download the NES ROM](release/sluice-09-live.nes)** ? **[Watch the 28-second showcase](media/mirror-first.mp4)** ? [Benchmark data](benchmarks/adaptive-final.json)
+
+[![The drone reflected in the security mirror](media/security-mirror.png)](media/mirror-first.mp4)
+
+The screenshots below show the same position and heading in the spillway and on the bridge deck.
+
+| Under the bridge | On the bridge |
+| --- | --- |
+| ![The lower spillway route underneath the bridge](media/under-bridge.png) | ![Looking down into the spillway from the deck](media/bridge-deck.png) |
+
+[Startup controls](media/controls.png) ? [Floodgate shut](media/floodgate-closed.png) ? [Floodgate open](media/floodgate-open.png)
+
+## Play
+
+[Open the browser player](https://imperishableneet.github.io/sluice-09-live/) and choose **Play Sluice 09**. It includes keyboard, gamepad, and on-screen controls.
+
+For local play, open the ROM in an NES emulator that supports MMC3. Press **A** or **Start** at the controls screen. The demo was tested in JSNES 3.1.0. Physical NES testing is pending.
+
+| NES control | Action |
+| --- | --- |
+| Up / Down | Move forward / backward |
+| Left / Right | Turn |
+| A | Fire |
+| B | Toggle the floodgate or shutter, depending on location |
+| Select | Toggle the lift |
+| Start | Reset the current checkpoint |
+| Start + B | Cycle showcase checkpoints |
+
+## Renderer
+
+The engine ray-marches a BSP-classified room with fixed-point arithmetic. Height varies across the spillway plane, and the bridge clips an interval out of each affected view column so the renderer can show space on either side of it. The 45-degree mirror reflects a ray's position and direction and continues tracing into the same room.
+
+The showcase switches between **32 and 48 rays** while holding the horizontal field of view at about **77 degrees**. It favors 32 rays throughout the bridge area and uses recent rendering time to adjust quality elsewhere. The APU supplies the lift motor and dock chime, floodgate ratchet and latch, and shutter pitch sweeps.
+
+The final build averaged **10.1 fresh views per second** across eight matched camera poses in JSNES. Shortening the bridge deck's draw range from 13.4 to 8.6 world units raised the along-deck test from **7.1 to 7.5 fresh views per second**. The included MP4 shows the actual ROM output and audio.
+
+## Build from source
+
+Python 3.11 was used for the release build. From the repository root:
+
+```sh
+python -m pip install -r requirements.txt
+python src/build_showcase_finish.py
+```
+
+The build writes `build/sluice-09-live.nes`. The shipped ROM and its SHA-256 checksum are in [release/](release/). The assembly files and Python ROM builders are in [src/](src/).
+
+## Reproduce the capture and benchmark
+
+Use Node.js 22 or later. Run these commands from the repository root:
+
+```sh
+npm ci
+npm run capture
+```
+
+The JSNES script follows the showcase route, checks the room mechanics, and records the eight stationary benchmark poses. It writes raw RGB video, 48 kHz stereo PCM, frame markers, and measurements to `capture/`. Allow roughly 400 MB for the raw capture. Set `SLUICE_ROM` to an absolute path to benchmark a different local build.

@@ -1,0 +1,270 @@
+{
+  "frames": 1199,
+  "marks": [
+    {
+      "frame": 0,
+      "label": "01-fixed32"
+    },
+    {
+      "frame": 117,
+      "label": "02-boundary32"
+    },
+    {
+      "frame": 231,
+      "label": "03-boundary64"
+    },
+    {
+      "frame": 445,
+      "label": "04-mid-spillway"
+    },
+    {
+      "frame": 864,
+      "label": "05-look-back"
+    },
+    {
+      "frame": 1137,
+      "label": "06-uphill"
+    }
+  ],
+  "measurements": [
+    {
+      "name": "Upper landing",
+      "x": 96,
+      "y": 22,
+      "angle": 16,
+      "floor": 40,
+      "mode": 0,
+      "samples": 33,
+      "cycles": 217014.0909090909,
+      "visits": 496,
+      "surfaces": 464,
+      "viewCycles": 217769.90625
+    },
+    {
+      "name": "Mid spillway",
+      "x": 96,
+      "y": 64,
+      "angle": 16,
+      "floor": 21,
+      "mode": 0,
+      "samples": 49,
+      "cycles": 150118.67346938775,
+      "visits": 302,
+      "surfaces": 270,
+      "viewCycles": 151384.14583333334
+    },
+    {
+      "name": "Basin looking uphill",
+      "x": 96,
+      "y": 109,
+      "angle": 48,
+      "floor": 0,
+      "mode": 0,
+      "samples": 37,
+      "cycles": 192504.16216216216,
+      "visits": 441,
+      "surfaces": 409,
+      "viewCycles": 193573.25
+    },
+    {
+      "name": "Looking across the basin",
+      "x": 96,
+      "y": 109,
+      "angle": 0,
+      "floor": 0,
+      "mode": 0,
+      "samples": 43,
+      "cycles": 171912.0465116279,
+      "visits": 360,
+      "surfaces": 328,
+      "viewCycles": 173010.47619047618
+    },
+    {
+      "name": "Upper landing",
+      "x": 96,
+      "y": 22,
+      "angle": 16,
+      "floor": 40,
+      "mode": 1,
+      "samples": 62,
+      "cycles": 120305.08064516129,
+      "visits": 181,
+      "surfaces": 149,
+      "viewCycles": 122051.27868852459
+    },
+    {
+      "name": "Mid spillway",
+      "x": 96,
+      "y": 64,
+      "angle": 16,
+      "floor": 21,
+      "mode": 1,
+      "samples": 64,
+      "cycles": 107871,
+      "visits": 151,
+      "surfaces": 119,
+      "viewCycles": 119122.03174603175
+    },
+    {
+      "name": "Basin looking uphill",
+      "x": 96,
+      "y": 109,
+      "angle": 48,
+      "floor": 0,
+      "mode": 1,
+      "samples": 64,
+      "cycles": 114449,
+      "visits": 159,
+      "surfaces": 177,
+      "viewCycles": 119122.01587301587
+    },
+    {
+      "name": "Looking across the basin",
+      "x": 96,
+      "y": 109,
+      "angle": 0,
+      "floor": 0,
+      "mode": 1,
+      "samples": 64,
+      "cycles": 98302,
+      "visits": 132,
+      "surfaces": 102,
+      "viewCycles": 119121.96825396825
+    },
+    {
+      "name": "Upper landing",
+      "x": 96,
+      "y": 22,
+      "angle": 16,
+      "floor": 40,
+      "mode": 2,
+      "samples": 28,
+      "cycles": 247956.39285714287,
+      "visits": 367,
+      "surfaces": 303,
+      "viewCycles": 249273.8148148148
+    },
+    {
+      "name": "Mid spillway",
+      "x": 96,
+      "y": 64,
+      "angle": 16,
+      "floor": 21,
+      "mode": 2,
+      "samples": 31,
+      "cycles": 228726.4516129032,
+      "visits": 312,
+      "surfaces": 248,
+      "viewCycles": 230302.46666666667
+    },
+    {
+      "name": "Basin looking uphill",
+      "x": 96,
+      "y": 109,
+      "angle": 48,
+      "floor": 0,
+      "mode": 2,
+      "samples": 30,
+      "cycles": 239238.56666666668,
+      "visits": 320,
+      "surfaces": 350,
+      "viewCycles": 240297.8620689655
+    },
+    {
+      "name": "Looking across the basin",
+      "x": 96,
+      "y": 109,
+      "angle": 0,
+      "floor": 0,
+      "mode": 2,
+      "samples": 35,
+      "cycles": 205820.82857142857,
+      "visits": 261,
+      "surfaces": 201,
+      "viewCycles": 206711.67647058822
+    },
+    {
+      "name": "Upper landing",
+      "x": 96,
+      "y": 22,
+      "angle": 16,
+      "floor": 40,
+      "mode": 3,
+      "samples": 14,
+      "cycles": 437945.64285714284,
+      "visits": 991,
+      "surfaces": 927,
+      "viewCycles": 439835.23076923075
+    },
+    {
+      "name": "Mid spillway",
+      "x": 96,
+      "y": 64,
+      "angle": 16,
+      "floor": 21,
+      "mode": 3,
+      "samples": 22,
+      "cycles": 308210.6818181818,
+      "visits": 616,
+      "surfaces": 552,
+      "viewCycles": 309149.95238095237
+    },
+    {
+      "name": "Basin looking uphill",
+      "x": 96,
+      "y": 109,
+      "angle": 48,
+      "floor": 0,
+      "mode": 3,
+      "samples": 17,
+      "cycles": 374183.5882352941,
+      "visits": 836,
+      "surfaces": 772,
+      "viewCycles": 375978.625
+    },
+    {
+      "name": "Looking across the basin",
+      "x": 96,
+      "y": 109,
+      "angle": 0,
+      "floor": 0,
+      "mode": 3,
+      "samples": 20,
+      "cycles": 327941.25,
+      "visits": 663,
+      "surfaces": 599,
+      "viewCycles": 329153.05263157893
+    }
+  ],
+  "results": [
+    {
+      "mode": "fixed32",
+      "cycles": 182887,
+      "visits": 400,
+      "surfaces": 368,
+      "freshViewsPerSecond": 9.73
+    },
+    {
+      "mode": "boundary32",
+      "cycles": 110232,
+      "visits": 156,
+      "surfaces": 137,
+      "freshViewsPerSecond": 14.93
+    },
+    {
+      "mode": "boundary64",
+      "cycles": 230436,
+      "visits": 315,
+      "surfaces": 276,
+      "freshViewsPerSecond": 7.73
+    },
+    {
+      "mode": "fixed64",
+      "cycles": 362070,
+      "visits": 777,
+      "surfaces": 713,
+      "freshViewsPerSecond": 4.92
+    }
+  ],
+  "method": "JSNES 3.1.0. Four matched camera poses, equally weighted. Render cycle counts run from render entry through tile packing, before waiting for the transfer buffer. They include overlapping NMIs. Fresh views use cycle timestamps at visible nametable swaps with a 1,789,773 Hz NTSC CPU clock."
+}
