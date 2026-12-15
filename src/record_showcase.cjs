@@ -422,6 +422,7 @@ async function run() {
     assert(mem[0xd9]>0,"Exit should still be moving when the last lamp lights");
     until(()=>mem[0xd9]===0);
     move(s=>s.y>=121);
+    assert.equal(mem[0xda],1,"Walking through the exit should complete the run");
     assert(mem[0xd8]>0,"The spillway should drain after the gate opens");
     press("START",s=>s.y===28,20);
     checkGoals(0);

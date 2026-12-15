@@ -47,7 +47,7 @@ function showCheckpoint() {
   const next = document.querySelector('[data-button="START B"]');
   next.disabled = Boolean(run);
   const message = mem[0xcb] === 2
-    ? complete === 63 ? (run && mem[1] < 120 ? "All six lamps are lit. Walk through the opening at the foot of the stairs." : "All six goals complete.")
+    ? complete === 63 ? (run && !mem[0xda] ? "All six lamps are lit. Walk through the opening at the foot of the stairs." : "All six goals complete.")
     : complete & (1 << mem[0xa8]) ? "Goal complete! Tap Next or press N to change checkpoints."
     : (run ? runHints : hints)[mem[0xa8]] || "Playing."
     : "Press X or tap Fire for the run. Enter or Start opens practice.";

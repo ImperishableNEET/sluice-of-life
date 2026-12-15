@@ -207,6 +207,8 @@ done_hint:
   LDY #@hint_exit
   BNE @hint_ready
 exit_open:
+  LDA $DA
+  BNE @hint_ready
   LDA $00
   CMP #136
   BCC @exit_hint
@@ -214,7 +216,9 @@ exit_open:
   BCS @exit_hint
   LDA $01
   CMP #120
-  BCS @hint_ready
+  BCC @exit_hint
+  INC $DA
+  BNE @hint_ready
 exit_hint:
   LDY #@hint_exit
   BNE @hint_ready

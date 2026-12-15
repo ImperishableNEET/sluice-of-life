@@ -196,6 +196,7 @@ spawn_checkpoint:
   STA $D1
   STA $D7
   STA $D8
+  STA $DA
   LDA #48
   STA $D9
   LDA #1
