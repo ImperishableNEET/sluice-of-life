@@ -10,12 +10,13 @@ from build_middle_showcase import BANK, direction_banks
 from build_adaptive_showcase import adaptive_source
 from build_showcase import ROOT
 from colour import colour_source
+from readable_font import install_font
 
 CONTROLS=(
     ("D PAD","MOVE AND TURN"),
     ("B","FIRE"),
     ("A","USE MACHINERY"),
-    ("START","RETRY"),
+    ("START","RESTART"),
     ("SELECT","SCENE SELECT"),
 )
 CARD=(
@@ -266,8 +267,11 @@ east_terrain:
   CPY #128""",1)
     source+="\n"+(ROOT/"mission.asm").read_text()
     _,glyphs=graphics()
+    source=source.replace("JSR @draw_adaptive_glyph","JSR @draw_progress_glyph",1)
+    source+="\n"+table("progress_caption",(glyphs.index(c) for c in " 0 OF 6 "))
+    constants["digit_zero"]=glyphs.index("0")
     hints={"bridge":"TO DECK","ramp":"UP RAMP","open":"A  OPEN","pass":"GO THRU",
-           "corner":"ROUND IT","fire":"B  FIRE","lift":"TO LIFT","select":"A  LIFT","slot":"AIM SLOT",
+           "corner":"GO ROUND","fire":"B  FIRE","lift":"TO LIFT","select":"A  RIDE","slot":"WAIT",
            "close":"A  CLOSE","stairs":"GO DOWN","clear":"CLEARED","finish":"ALL DONE","exit":"TO EXIT"}
     for i,(key,text) in enumerate(hints.items()):
         assert len(text)<=8
@@ -323,6 +327,7 @@ other_labels:
         ",":bytes([0,0,0,0,0,0x18,0x10,0x20]),
     }
     title_chr=bytearray(chr)
+    install_font(title_chr,glyphs)
     for index,(ch,rows) in enumerate(patterns.items(),48):
         start=4096+index*16
         assert not any(title_chr[start:start+16])

@@ -226,6 +226,8 @@ exit_hint:
 ; The upper rail is six lamps. Orange marks the current checkpoint.
 ; A hollow lamp fills permanently on completion. No extra sprite DMA.
 rail:
+  LDA #0
+  STA $E5
   LDX #108
   LDY #0
   LDA #104
@@ -236,6 +238,7 @@ rail_lamp:
   LDA @bits,Y
   AND $D1
   BEQ @lamp_empty
+  INC $E5
   LDA #51
   BNE @lamp_shape
 lamp_empty:
@@ -328,4 +331,15 @@ use_shutter:
   EOR #10
   STA $1A
 use_done:
+  RTS
+
+draw_progress_glyph:
+  CPY #1
+  BNE @progress_label
+  LDA $E5
+  CLC
+  ADC #@digit_zero
+  RTS
+progress_label:
+  LDA @progress_caption,Y
   RTS

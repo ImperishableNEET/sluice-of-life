@@ -38,7 +38,7 @@ The browser also supports gamepads.
 
 ## Light all six lamps
 
-Explore the facility and get its machinery working. Light all six lamps to open the exit, then walk through to finish. Scene Select lets you revisit individual encounters. Cleared lamps stay lit as you retry or switch scenes.
+Explore the facility and get its machinery working. Light all six lamps to open the exit, then walk through to finish. The counter below the lamps shows how many are lit. Scene Select lets you revisit individual encounters. Cleared lamps stay lit as you retry or switch scenes.
 
 ## Animated title
 
