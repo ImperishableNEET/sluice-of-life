@@ -2,7 +2,7 @@
 
 **IMPERISHABLE_NEET, 2026**
 
-Sluice of Life is a first-person NES raycaster demo inspired by Doom and Build Engine games. It runs on an NTSC NES with an MMC3 cartridge. The NES CPU renders an original room with an overlook, stairs, a sloped spillway, and a bridge you can cross or walk beneath. The floodgate rotates and changes collision and sightlines. The mirror reflects the view around a blind corner, and the lift exposes a firing slot on the way down.
+Sluice of Life is an experimental first-person NES raycaster demo inspired by Doom and Build Engine games. It runs on an NTSC NES with an MMC3 cartridge. The NES CPU renders an original room with an overlook, stairs, a sloped spillway, and a bridge you can cross or walk beneath. The floodgate rotates and changes collision and sightlines. The mirror reflects the view around a blind corner, and the lift exposes a firing slot on the way down.
 
 **[Play in your browser](https://imperishableneet.github.io/sluice-of-life/)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 28-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
 
