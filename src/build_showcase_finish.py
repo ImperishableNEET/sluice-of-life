@@ -3,24 +3,59 @@ import argparse
 from pathlib import Path
 import re
 
-from build import assemble, graphics
+import numpy as np
+from build import assemble, graphics, tile_bytes
 from build_live import projection_pages, table
 from build_middle_showcase import BANK, direction_banks
 from build_adaptive_showcase import adaptive_source
 from build_showcase import ROOT
 
-CARD=(
-    (5,"SLUICE 09 LIVE"),
-    (8,"ADAPTIVE 32 AND 48 RAYS"),
-    (10,"IMPERISHABLE_NEET, 2026"),
-    (12,"D PAD  MOVE AND TURN"),
-    (14,"A  SHOOT"),
-    (16,"B  GATE AND SHUTTER"),
-    (18,"SELECT  LIFT"),
-    (20,"START  RESET CHECKPOINT"),
-    (22,"START + B  NEXT CHECKPOINT"),
-    (26,"PRESS A OR START"),
+CONTROLS=(
+    ("D PAD","MOVE AND TURN"),
+    ("A","FIRE"),
+    ("B","GATE OR SHUTTER"),
+    ("SELECT","USE LIFT"),
+    ("START","RETRY"),
+    ("START + B","NEXT CHECKPOINT"),
 )
+CARD=(
+    *((row, " " * 28) for row in (3, 4, 5)),
+    (7,"LIGHT ALL SIX LAMPS"),
+    *((10+2*i, f"{key:>9}  {action:<15}") for i,(key,action) in enumerate(CONTROLS)),
+    (26,"IMPERISHABLE_NEET, 2026"),
+    # The prompt is last so the blink loop can reuse its string pointer.
+    (23,"PRESS A OR START"),
+)
+
+def logo_tiles():
+    """Draw a slanted, two-tone display face in 28 by 3 background tiles."""
+    letters = {
+        "S": (15, 16, 16, 14, 1, 1, 30),
+        "L": (16, 16, 16, 16, 16, 16, 31),
+        "U": (17, 17, 17, 17, 17, 17, 14),
+        "I": (31, 4, 4, 4, 4, 4, 31),
+        "C": (15, 16, 16, 16, 16, 16, 15),
+        "E": (31, 16, 16, 30, 16, 16, 31),
+        "O": (14, 17, 17, 17, 17, 17, 14),
+        "F": (31, 16, 16, 30, 16, 16, 16),
+    }
+    face = np.zeros((24, 224), dtype=np.uint8)
+    x = 2
+    for ch in "SLUICE OF LIFE":
+        if ch == " ":
+            x += 6
+            continue
+        for y in range(21):
+            for col in range(5):
+                if letters[ch][y // 3] & (16 >> col):
+                    left = x + col * 3 + (20 - y) // 5
+                    face[y, left:left+4] = 3 if y < 11 else 2
+        x += 17
+    shadow = np.roll(face, (2, 1), axis=(0, 1))
+    face[(face == 0) & (shadow != 0)] = 1
+    return b"".join(tile_bytes(face[y:y+8, x:x+8])
+                    for y in range(0, 24, 8) for x in range(0, 224, 8))
+
 
 def build(distance, output):
     source,chr,constants=adaptive_source()
@@ -76,7 +111,95 @@ flood_note:
   JSR @foley
 nmi_exit:""",1)
     source+="\n"+(ROOT/"showcase_finish.asm").read_text()
+    # Capture taps between renderer ticks. The title still polls directly.
+    source=source.replace("nmi_exit:\n  PLA", "nmi_exit:\n  JSR @sample_pad\n  PLA",1)
+    source=source.replace("  STA $14\n  LDA #0\n  STA $2001", "  STA $CC\n  LDA #0\n  STA $2001",1)
+    start=source.index("main:\n")
+    end=source.index("  AND #64\n  BEQ @reset_chapter",start)
+    source=source[:start]+"""main:
+  JSR @consume_pad
+  BEQ @actions
+  LDA $0E
+"""+source[end:]
+    start=source.index("held_start:\n")
+    end=source.index("  LDA $38\n  AND #$40",start)
+    source=source[:start]+"""actions:
+  LDA #0
+  STA $11
+  STA $17
+"""+source[end:]
+    source=source.replace("  JSR @hud\n", "  JSR @mission\n  JSR @rail\n  JSR @hud\n",1)
+    source=source.replace("  LDA $47\n  BEQ @nmi_exit\n  JSR @foley", """  LDA $47
+  BEQ @check_award
+  JSR @foley
+check_award:
+  LDA $D3
+  BEQ @nmi_exit
+  JSR @award_note""",1)
+    start=source.index("  LDA #$64\n  STA $18\nfooter:")
+    end=source.index("  LDA #$5D",start)
+    source=source[:start]+"""  LDA #$60
+  STA $18
+  LDY $D2
+footer:
+  LDA #$D0
+  STA $0600,X
+  LDA @hints,Y
+  STA $0601,X
+  LDA #1
+  STA $0602,X
+  LDA $18
+  STA $0603,X
+  JSR @next_glyph
+  CPX #64
+  BNE @footer
+"""+source[end:]
+    source+="\n"+(ROOT/"mission.asm").read_text()
     _,glyphs=graphics()
+    hints={"bridge":"TO DECK","ramp":"UP RAMP","open":"B  OPEN","pass":"GO THRU",
+           "corner":"ROUND IT","fire":"A  FIRE","lift":"TO LIFT","select":"SELECT","slot":"AIM SLOT",
+           "close":"B  CLOSE","stairs":"GO DOWN","clear":"CLEARED","finish":"ALL DONE"}
+    for i,(key,text) in enumerate(hints.items()):
+        assert len(text)<=8
+        constants["hint_"+key]=8*i
+    source+="\n"+table("hints",(glyphs.index(c) for t in hints.values() for c in t.center(8)))
+    # The older location test calls the shutter and stair landing MIRROR.
+    # Keep the true bridge labels and identify these two checkpoint areas.
+    source=source.replace("hud_outside_bridge:\n", """hud_outside_bridge:
+  LDA $A8
+  CMP #4
+  BNE @try_stairs_label
+  LDA $00
+  CMP #103
+  BCC @other_labels
+  CMP #139
+  BCS @other_labels
+  LDA $01
+  CMP #71
+  BCC @other_labels
+  CMP #110
+  BCS @other_labels
+  LDA #<@shutter_label
+  LDY #>@shutter_label
+  JMP @hud_lift_label
+try_stairs_label:
+  CMP #5
+  BNE @other_labels
+  LDA $00
+  CMP #128
+  BCC @other_labels
+  CMP #160
+  BCS @other_labels
+  LDA $01
+  CMP #104
+  BCS @other_labels
+  LDA #<@stairs_label
+  LDY #>@stairs_label
+  JMP @hud_lift_label
+other_labels:
+""",1)
+    for key,text in (("shutter_label","SHUTTER "),("stairs_label"," STAIRS ")):
+        source+="\n"+table(key,(glyphs.index(c) for c in text))
     locations=[0x2000+y*32+(32-len(text))//2 for y,text in CARD]
     source+="\n"+table("card_hi",(a>>8 for a in locations))
     source+="\n"+table("card_lo",(a&255 for a in locations))
@@ -95,10 +218,27 @@ nmi_exit:""",1)
         assert not any(title_chr[start:start+16])
         title_chr[start:start+16]=rows+rows
         card_glyphs[ch]=index
+    for index,rows in enumerate(([0,60,66,66,66,66,60,0],[0,60,126,126,126,126,60,0]),50):
+        start=4096+index*16
+        assert not any(title_chr[start:start+16])
+        title_chr[start:start+16]=bytes(rows)*2
+    logo=logo_tiles()
+    base=4096+64*16
+    assert not any(title_chr[base:base+len(logo)])
+    title_chr[base:base+len(logo)]=logo
+    # Duplicate only the lettering, leaving the sprite font untouched.
+    for i in range(len(glyphs)):
+        dst=4096+(160+i)*16
+        assert not any(title_chr[dst:dst+16])
+        title_chr[dst+8:dst+16]=title_chr[4096+i*16:4096+i*16+8]
     chr=bytes(title_chr)
-    for i,(_,text) in enumerate(CARD):
-        source+="\n"+table(f"card_line_{i}",[card_glyphs[c] for c in text]+[255])
-    constants.update(card_count=len(CARD),deck_distance=distance)
+    for i,(row,text) in enumerate(CARD):
+        tiles=list(range(64+i*28,64+(i+1)*28)) if i<3 else [card_glyphs[c] for c in text]
+        if 10 <= row <= 20 or row == 23:
+            end=9 if row != 23 else len(text)
+            tiles[:end]=[160+t for t in tiles[:end]]
+        source+="\n"+table(f"card_line_{i}",tiles+[255])
+    constants.update(prompt_row=len(CARD)-1,card_count=len(CARD),deck_distance=distance)
     source=re.sub(r"#(\d+)",lambda m:f"#${int(m[1]):02X}",source)
     code,labels=assemble(source,constants)
     assert len(code)<0x3ffa
@@ -114,6 +254,6 @@ if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--bridge-distance",type=int,choices=(18,22,28),default=18)
     parser.add_argument("--output", type=Path,
-                        default=ROOT.parent/"build"/"sluice-09-live.nes")
+                        default=ROOT.parent/"build"/"sluice-of-life.nes")
     args=parser.parse_args()
     build(args.bridge_distance,args.output)

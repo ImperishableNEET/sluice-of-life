@@ -1,6 +1,13 @@
 ; Startup text uses the existing font in the sprite pattern bank as a
 ; background. Restore the game bank before the first nametable upload.
 controls_card:
+  ; Brighter cyan for title labels. Restore the room palette on exit.
+  LDA #$3F
+  STA $2006
+  LDA #2
+  STA $2006
+  LDA #$2C
+  STA $2007
   LDX #0
 controls_line:
   LDA @card_hi,X
@@ -35,9 +42,46 @@ controls_vblank:
   STA $2001
   LDA #1
   STA $CB
+  LDA #0
+  STA $D4
 controls_input_frame:
   BIT $2002
   BPL @controls_input_frame
+  ; Toggle only the final prompt every 32 vblanks. Restore scrolling
+  ; after addressing the nametable, before rendering resumes.
+  INC $D4
+  LDA $D4
+  AND #31
+  BNE @poll_title
+  LDX #@prompt_row
+  LDA @card_hi,X
+  STA $2006
+  LDA @card_lo,X
+  STA $2006
+  LDY #0
+blink_letter:
+  LDA ($06),Y
+  CMP #255
+  BEQ @blink_done
+  TAX
+  LDA $D4
+  AND #32
+  BNE @blank_letter
+  TXA
+  JMP @write_letter
+blank_letter:
+  LDA #0
+write_letter:
+  STA $2007
+  INY
+  BNE @blink_letter
+blink_done:
+  LDA #$10
+  STA $2000
+  LDA #0
+  STA $2005
+  STA $2005
+poll_title:
   JSR @input
   LDA $0E
   AND #$90
@@ -46,6 +90,13 @@ controls_input_frame:
   STA $14
   LDA #0
   STA $2001
+  LDA #$3F
+  STA $2006
+  LDA #2
+  STA $2006
+  LDX #2
+  LDA @colors,X
+  STA $2007
   LDA #$20
   STA $2006
   LDA #0

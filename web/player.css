@@ -32,3 +32,40 @@ kbd { font: 600 .84rem monospace; background: #17273a; padding: 2px 5px; border-
 nav { display: grid; gap: 6px; }
 a { color: var(--accent); text-underline-offset: 3px; }
 @media (max-width: 700px) { .layout { grid-template-columns: 1fr; } }
+
+.controller { --unit: clamp(44px, 12vw, 54px); flex-wrap: nowrap; gap: 6px; }
+.controller button { padding: 0 3px; min-height: var(--unit); min-width: 0; font: bold .85rem system-ui; -webkit-touch-callout: none; -webkit-user-select: none; }
+.dpad, .actions { display: grid; gap: 4px; }
+.dpad { grid-template-columns: repeat(3, var(--unit)); grid-template-areas: ". up ." "left . right" ". down ."; }
+.dpad button { font: bold 1.4rem monospace; }
+[data-button="UP"] { grid-area: up; }
+[data-button="LEFT"] { grid-area: left; }
+[data-button="RIGHT"] { grid-area: right; }
+[data-button="DOWN"] { grid-area: down; }
+.actions { grid-template-columns: repeat(3,minmax(0,1fr)); width: min(52%, 265px); }
+.actions [data-button="B"] { grid-column: span 2; }
+.actions [data-button="A"] { color: #ffe8bc; border-color: #de9456; background: #512820; }
+.actions [data-button="START"] { color: var(--accent); }
+.controller button[data-held] { color: var(--bg); background: var(--accent); }
+#status { min-height: 3em; line-height: 1.35; }
+@media (max-width: 700px) {
+  main { padding: 8px; }
+  header { margin-bottom: 8px; }
+  h1 { font-size: clamp(1.5rem,7vw,2rem); }
+  .player-tools, .controller { margin-top: 6px; }
+  .cabinet { width: min(100%, max(230px, (100svh - 285px) * 1.0667)); margin: auto; }
+  .controller button { font-size: .78rem; }
+  .dpad button { font-size: 1.3rem; }
+}
+@media (orientation: landscape) and (max-height: 520px) and (min-width: 560px) {
+  main { padding: 4px; }
+  header { display: none; }
+  .layout { display: block; }
+  section { position: relative; }
+  .cabinet { width: min(calc(100% - 304px), (100svh - 70px) * 1.0667); margin: auto; }
+  .controller { --unit:44px; position:absolute; inset:0 0 62px; pointer-events:none; }
+  .dpad, .actions { pointer-events:auto; }
+  .actions { width:148px; }
+  .controller .actions button { font-size:.78rem; }
+  aside { margin-top:16px; }
+}

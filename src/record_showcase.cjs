@@ -11,7 +11,7 @@ async function run() {
     classic:"Sluice 09 Live - Classic Showcase.nes",
     middle:"Sluice 09 Live - 48-Column Showcase.nes",
     adaptive:"Sluice 09 Live - Adaptive Showcase.nes",
-    final:"../release/sluice-09-live.nes",
+    final:"../release/sluice-of-life.nes",
     full:"Sluice 09 Live - Full Showcase.nes"
   };
   const format=process.argv[3] || "full";
@@ -123,6 +123,9 @@ async function run() {
   }
   const rotate=(button,h)=>press(button,(s)=>s.heading===h,16);
   const move=(predicate)=>press("UP",predicate,13);
+  function checkGoals(mask) {
+    if (polished) assert.equal(mem[0xd1],mask,"Unexpected checkpoint progress");
+  }
   const measurements=[];
   const distanceTest=[];
   function bridgeDistanceTest(name) {
@@ -187,6 +190,7 @@ async function run() {
   assert(mem[0x46]>3,JSON.stringify({state:state(),views:mem[0x46],started:mem[0xa9],done:mem[0xaa],column:mem[5],t:mem[0x8a],cycles:cpu.cycles,pc:cpu.REG_PC}));
   profile("Spillway head");
   capture=true;
+  checkGoals(0);
   mark("01-spillway",30);
   move((s)=>s.y>=58);
   mark("02-bridge-ahead",23);
@@ -211,6 +215,7 @@ async function run() {
   move((s)=>s.x<=181);
   let above=state();
   assert.deepEqual([above.x,above.y,above.floor],[181,73,72]);
+  checkGoals(1);
   mark("06-same-point-above",38);
   capture=false;
   profile("On the bridge");
@@ -242,6 +247,7 @@ async function run() {
   profile("Floodgate open");
   capture=true;
   move((s)=>s.y>=133);
+  checkGoals(3);
   mark("11-through-gate",24);
   capture=false;
   chapter(2);
@@ -259,6 +265,7 @@ async function run() {
   assert(state().direct>0 && state().reflected===0);
   mark("14-direct-drone",35);
   press("A",(s)=>s.mirrorDrone===1,18);
+  checkGoals(7);
   mark("15-direct-hit",32);
   capture=false;
   chapter(3);
@@ -281,6 +288,7 @@ async function run() {
   press("A",(s)=>s.liftDrone===1,12);
   until((s)=>s.floor===0);
   tick(16);
+  checkGoals(15);
   mark("18-lift-bottom",35);
   capture=false;
   chapter(4);
@@ -290,6 +298,7 @@ async function run() {
   press("B",(s)=>s.shutter<9);
   until((s)=>s.shutter===3);
   tick(20);
+  checkGoals(31);
   mark("20-shutter-down",35);
   capture=false;
   chapter(5);
@@ -298,9 +307,30 @@ async function run() {
   move((s)=>s.y>=64);
   assert.equal(state().floor,24);
   mark("22-stair-steps",48);
+  if (polished) {
+    move((s)=>s.y>=100);
+    tick(20);
+    checkGoals(63);
+    mark("23-all-done",45);
+  }
   capture=false;
 
   if (polished) {
+    // Press and release within a single video frame, mid-render.
+    const started=mem[0xa9];
+    until(()=>mem[0xa9]!==started);
+    hold("START",1);
+    until((s)=>s.y===25);
+    tick(20);
+    checkGoals(63);
+    const heading=state().heading;
+    hold("LEFT",1);
+    tick(30);
+    assert.equal(state().heading,heading-1,"One-frame turn must step exactly once");
+    withButtons(["START","B"],()=>tick(1));
+    tick(30);
+    assert.equal(state().chapter,0,"One-frame chord must wrap to the spillway");
+    checkGoals(63);
     assert(Object.values(foley).every(count=>count>0),JSON.stringify(foley));
   }
   fs.closeSync(videos);

@@ -3,11 +3,45 @@ const cover = document.querySelector("#cover");
 const play = document.querySelector("#play");
 const pause = document.querySelector("#pause");
 const status = document.querySelector("#status");
-const romUrl = "release/sluice-09-live.nes";
+const romUrl = "release/sluice-of-life.nes";
 let rom;
 let player;
 let running = false;
 const held = new Map();
+let frames = 0;
+const pendingRelease = new Set();
+
+// A quick tap can start and finish between NES frames. Keep it down
+// through two emulated frames even when the browser batches audio work.
+function endTap(source) {
+  const buttons = held.get(source);
+  if (!buttons) return;
+  if (frames >= buttons.until) release(source);
+  else pendingRelease.add(source);
+}
+
+// Read the same title state and checkpoint bytes as the ROM capture tests.
+const hints = [
+  "Spillway · Go under the bridge, open the gate, then loop left onto the deck.",
+  "Floodgate · Use Gate (Z) to swing the gate clear, then walk through.",
+  "Mirror · Spot the drone, move forward, then turn right for a direct shot.",
+  "Lift · Turn slightly right and board. Use Lift (Shift) and fire on the way down.",
+  "Shutter · Close the window with Shutter (Z).",
+  "Stairs · Walk forward down the steps. Turn around to climb back up."
+];
+
+function showCheckpoint() {
+  if (!running) return;
+  const mem = player.nes.cpu.mem;
+  const complete = mem[0xd1];
+  const message = mem[0xcb] === 2
+    ? complete === 63 ? "All six goals complete. Explore freely or reload to play again."
+    : complete & (1 << mem[0xa8]) ? "Goal complete! Tap Next or press N to change checkpoints."
+    : hints[mem[0xa8]] || "Playing."
+    : "Tap Start or Fire, or press Enter to begin.";
+  if (status.textContent !== message) status.textContent = message;
+}
+setInterval(showCheckpoint, 150);
 
 async function preload() {
   play.disabled = true;
@@ -16,7 +50,7 @@ async function preload() {
     const response = await fetch(romUrl);
     if (!response.ok) throw new Error("ROM download failed");
     rom = new Uint8Array(await response.arrayBuffer());
-    play.textContent = "Play Sluice 09";
+    play.textContent = "Play Sluice of Life";
     status.textContent = "Keyboard, gamepad, or on-screen controls.";
   } catch {
     play.textContent = "Retry";
@@ -31,7 +65,9 @@ function buttonsFor(name) {
 }
 
 function hold(source, buttons) {
+  if (pendingRelease.has(source)) release(source);
   if (!running || held.has(source)) return;
+  buttons.until = frames + 2;
   for (const button of buttons) {
     if (!Array.from(held.values()).some((set) => set.includes(button))) {
       player.nes.buttonDown(1, button);
@@ -43,6 +79,7 @@ function hold(source, buttons) {
 function release(source) {
   const buttons = held.get(source);
   if (!buttons) return;
+  pendingRelease.delete(source);
   held.delete(source);
   for (const button of buttons) {
     if (!Array.from(held.values()).some((set) => set.includes(button))) {
@@ -80,12 +117,19 @@ play.addEventListener("click", () => {
     document.removeEventListener("keydown", keyboard.handleKeyDown);
     document.removeEventListener("keyup", keyboard.handleKeyUp);
     document.removeEventListener("keypress", keyboard.handleKeyPress);
+    const nes = player.nes;
+    const frame = nes.frame.bind(nes);
+    nes.frame = () => {
+      frame();
+      frames++;
+      for (const source of pendingRelease) endTap(source);
+    };
     player.loadROM(rom);
     running = true;
     cover.hidden = true;
     pause.disabled = false;
     pause.textContent = "Pause";
-    status.textContent = "Press Enter or X at the NES title card.";
+    showCheckpoint();
     screen.focus({ preventScroll: true });
   } catch {
     fail();
@@ -103,14 +147,14 @@ pause.addEventListener("click", () => {
     player.start();
     running = true;
     pause.textContent = "Pause";
-    status.textContent = "Playing.";
+    showCheckpoint();
     screen.focus({ preventScroll: true });
   }
 });
 
 const keys = {
   ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
-  KeyX: "A", KeyZ: "B", Enter: "START", ShiftLeft: "SELECT", ShiftRight: "SELECT"
+  KeyN: "START B", KeyX: "A", KeyZ: "B", Enter: "START", ShiftLeft: "SELECT", ShiftRight: "SELECT"
 };
 document.addEventListener("keydown", (event) => {
   if (!running || !Object.hasOwn(keys, event.code) || event.ctrlKey ||
@@ -118,19 +162,22 @@ document.addEventListener("keydown", (event) => {
   event.preventDefault();
   hold(event.code, buttonsFor(keys[event.code]));
 });
-document.addEventListener("keyup", (event) => release(event.code));
+document.addEventListener("keyup", (event) => endTap(event.code));
 window.addEventListener("blur", releaseAll);
 
 document.querySelectorAll("[data-button]").forEach((button) => {
   button.addEventListener("pointerdown", (event) => {
     if (!running) return;
+    event.preventDefault();
+    screen.focus({ preventScroll: true });
     button.setPointerCapture(event.pointerId);
     hold(event.pointerId, buttonsFor(button.dataset.button));
     button.setAttribute("data-held", "");
   });
   for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
     button.addEventListener(type, (event) => {
-      release(event.pointerId);
+      if (event.type === "pointercancel") release(event.pointerId);
+      else endTap(event.pointerId);
       button.removeAttribute("data-held");
     });
   }

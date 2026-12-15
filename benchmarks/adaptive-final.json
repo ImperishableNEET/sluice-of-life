@@ -28,8 +28,8 @@
       },
       "steps": 28,
       "worldUnits": 13.44,
-      "viewsPerSecond": 7.11,
-      "meanRenderCycles": 248959
+      "viewsPerSecond": 7.07,
+      "meanRenderCycles": 249781
     },
     {
       "name": "Facing along the deck",
@@ -54,8 +54,8 @@
       },
       "steps": 22,
       "worldUnits": 10.559999999999999,
-      "viewsPerSecond": 7.17,
-      "meanRenderCycles": 246265
+      "viewsPerSecond": 7.15,
+      "meanRenderCycles": 247174
     },
     {
       "name": "Facing along the deck",
@@ -80,8 +80,8 @@
       },
       "steps": 18,
       "worldUnits": 8.64,
-      "viewsPerSecond": 7.51,
-      "meanRenderCycles": 236053
+      "viewsPerSecond": 7.42,
+      "meanRenderCycles": 236943
     },
     {
       "name": "Looking down into the spillway",
@@ -106,8 +106,8 @@
       },
       "steps": 28,
       "worldUnits": 13.44,
-      "viewsPerSecond": 12.21,
-      "meanRenderCycles": 144334
+      "viewsPerSecond": 12.09,
+      "meanRenderCycles": 144898
     },
     {
       "name": "Looking down into the spillway",
@@ -132,8 +132,8 @@
       },
       "steps": 22,
       "worldUnits": 10.559999999999999,
-      "viewsPerSecond": 12.21,
-      "meanRenderCycles": 144289
+      "viewsPerSecond": 12.15,
+      "meanRenderCycles": 144882
     },
     {
       "name": "Looking down into the spillway",
@@ -158,8 +158,8 @@
       },
       "steps": 18,
       "worldUnits": 8.64,
-      "viewsPerSecond": 12.22,
-      "meanRenderCycles": 144288
+      "viewsPerSecond": 12.15,
+      "meanRenderCycles": 144880
     }
   ],
   "adaptiveMeasurements": [
@@ -185,15 +185,15 @@
         "cast": 0,
         "columns": 32
       },
-      "n": 34,
+      "n": 33,
       "framesByColumns": {
-        "32": 34,
+        "32": 33,
         "48": 0,
         "64": 0
       },
-      "coreWindowCycles": 221255,
+      "coreWindowCycles": 221899,
       "raySamples": 374,
-      "viewsPerSecond": 8
+      "viewsPerSecond": 7.95
     },
     {
       "name": "Under the bridge",
@@ -217,15 +217,15 @@
         "cast": 0,
         "columns": 32
       },
-      "n": 65,
+      "n": 64,
       "framesByColumns": {
-        "32": 65,
+        "32": 64,
         "48": 0,
         "64": 0
       },
-      "coreWindowCycles": 117771,
+      "coreWindowCycles": 118255,
       "raySamples": 166,
-      "viewsPerSecond": 14.85
+      "viewsPerSecond": 14.73
     },
     {
       "name": "On the bridge",
@@ -255,9 +255,9 @@
         "48": 0,
         "64": 0
       },
-      "coreWindowCycles": 236053,
+      "coreWindowCycles": 236938,
       "raySamples": 418,
-      "viewsPerSecond": 7.51
+      "viewsPerSecond": 7.48
     },
     {
       "name": "Floodgate shut",
@@ -281,15 +281,15 @@
         "cast": 0,
         "columns": 48
       },
-      "n": 54,
+      "n": 53,
       "framesByColumns": {
         "32": 0,
-        "48": 54,
+        "48": 53,
         "64": 0
       },
-      "coreWindowCycles": 141677,
+      "coreWindowCycles": 142270,
       "raySamples": 144,
-      "viewsPerSecond": 12.44
+      "viewsPerSecond": 12.35
     },
     {
       "name": "Floodgate open",
@@ -319,9 +319,9 @@
         "48": 35,
         "64": 0
       },
-      "coreWindowCycles": 209470,
+      "coreWindowCycles": 210352,
       "raySamples": 280,
-      "viewsPerSecond": 8.44
+      "viewsPerSecond": 8.41
     },
     {
       "name": "Mirror and reflected drone",
@@ -351,9 +351,9 @@
         "48": 34,
         "64": 0
       },
-      "coreWindowCycles": 214779,
+      "coreWindowCycles": 215551,
       "raySamples": 299,
-      "viewsPerSecond": 8.23
+      "viewsPerSecond": 8.2
     },
     {
       "name": "Lift at the upper dock",
@@ -377,15 +377,15 @@
         "cast": 0,
         "columns": 48
       },
-      "n": 44,
+      "n": 43,
       "framesByColumns": {
         "32": 0,
-        "48": 44,
+        "48": 43,
         "64": 0
       },
-      "coreWindowCycles": 172036,
+      "coreWindowCycles": 172692,
       "raySamples": 215,
-      "viewsPerSecond": 10.25
+      "viewsPerSecond": 10.18
     },
     {
       "name": "Window shutter",
@@ -415,9 +415,9 @@
         "48": 0,
         "64": 0
       },
-      "coreWindowCycles": 156595,
+      "coreWindowCycles": 157221,
       "raySamples": 292,
-      "viewsPerSecond": 11.25
+      "viewsPerSecond": 11.16
     }
   ],
   "audioRegisterEvents": {
@@ -426,11 +426,6 @@
     "gateRatchet": 10,
     "gateLatch": 2,
     "shutter": 6
-  },
-  "audioSegmentRms16Bit": {
-    "floodgate": 482.59,
-    "lift": 1067.97,
-    "shutter": 703.54
   },
   "matchCut": {
     "under": {
@@ -456,7 +451,7 @@
       "chapter": 0,
       "x": 181,
       "y": 73,
-      "heading": 16,
+      "heading": 32,
       "floor": 72,
       "aim": 0,
       "lift": 5,
@@ -472,5 +467,5 @@
       "columns": 32
     }
   },
-  "romSha256": "a0910ead54a88f50ae95de0e6581cc2974625840b3d29d3864afc99991702ef8"
+  "romSha256": "3d0cccd612bcb481fbd9f5b686193bc012cff9b6f0c86a962ec827b2c8834b57"
 }
