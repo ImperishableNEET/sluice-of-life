@@ -3,7 +3,7 @@ const cover = document.querySelector("#cover");
 const play = document.querySelector("#play");
 const pause = document.querySelector("#pause");
 const status = document.querySelector("#status");
-const romUrl = "release/sluice-of-life.nes";
+const romUrl = "release/sluice-of-life.nes?v=f23876e42ace";
 let rom;
 let player;
 let running = false;

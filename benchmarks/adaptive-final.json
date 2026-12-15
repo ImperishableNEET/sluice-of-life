@@ -1,9 +1,875 @@
 {
-  "emulator": "JSNES 3.1.0",
+  "emulator": "Mesen 2.1.1 and JSNES 3.1.0",
   "clockHz": 1789773,
+  "method": "Fresh completed nametable swaps per emulated NTSC second. Mesen sets the matched stationary poses directly and settles for 130 frames. JSNES follows the controller route.",
+  "baselineRomSha256": "715f6c98fb3842769a8defc6f270f9123dd629efac0716eee87ea20dec1b9596",
+  "romSha256": "f23876e42ace145907f98927260be89d37cc1d5132159d15a3ffddb8b2de285f",
+  "mesen": {
+    "baseline": {
+      "Spillway head": {
+        "viewsPerSecond": 9.36,
+        "n": 39,
+        "coreWindowCycles": 188819,
+        "raySamples": 374,
+        "framesByColumns": {
+          "32": 39,
+          "48": 0
+        },
+        "ppu": {
+          "publish": [
+            253,
+            170
+          ],
+          "lastScroll": [
+            259,
+            134
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Under the bridge": {
+        "viewsPerSecond": 16.18,
+        "n": 71,
+        "coreWindowCycles": 107821,
+        "raySamples": 166,
+        "framesByColumns": {
+          "32": 71,
+          "48": 0
+        },
+        "ppu": {
+          "publish": [
+            253,
+            165
+          ],
+          "lastScroll": [
+            259,
+            131
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "On the bridge": {
+        "viewsPerSecond": 8.59,
+        "n": 32,
+        "coreWindowCycles": 205095,
+        "raySamples": 418,
+        "framesByColumns": {
+          "32": 32,
+          "48": 0
+        },
+        "ppu": {
+          "publish": [
+            253,
+            167
+          ],
+          "lastScroll": [
+            259,
+            131
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Floodgate shut": {
+        "viewsPerSecond": 13.51,
+        "n": 59,
+        "coreWindowCycles": 129532,
+        "raySamples": 144,
+        "framesByColumns": {
+          "32": 0,
+          "48": 59
+        },
+        "ppu": {
+          "publish": [
+            253,
+            167
+          ],
+          "lastScroll": [
+            259,
+            131
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Floodgate open": {
+        "viewsPerSecond": 9.38,
+        "n": 40,
+        "coreWindowCycles": 187906,
+        "raySamples": 280,
+        "framesByColumns": {
+          "32": 0,
+          "48": 40
+        },
+        "ppu": {
+          "publish": [
+            253,
+            168
+          ],
+          "lastScroll": [
+            259,
+            129
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Mirror and reflected drone": {
+        "viewsPerSecond": 9.09,
+        "n": 37,
+        "coreWindowCycles": 193392,
+        "raySamples": 299,
+        "framesByColumns": {
+          "32": 0,
+          "48": 37
+        },
+        "ppu": {
+          "publish": [
+            253,
+            167
+          ],
+          "lastScroll": [
+            259,
+            129
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Lift at the upper dock": {
+        "viewsPerSecond": 11.36,
+        "n": 49,
+        "coreWindowCycles": 155113,
+        "raySamples": 215,
+        "framesByColumns": {
+          "32": 0,
+          "48": 49
+        },
+        "ppu": {
+          "publish": [
+            253,
+            167
+          ],
+          "lastScroll": [
+            259,
+            131
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Window shutter": {
+        "viewsPerSecond": 12.39,
+        "n": 54,
+        "coreWindowCycles": 140952,
+        "raySamples": 292,
+        "framesByColumns": {
+          "32": 54,
+          "48": 0
+        },
+        "ppu": {
+          "publish": [
+            253,
+            170
+          ],
+          "lastScroll": [
+            259,
+            131
+          ],
+          "lateScrollWrites": 0
+        }
+      }
+    },
+    "colour": {
+      "Spillway head": {
+        "viewsPerSecond": 8.97,
+        "n": 38,
+        "coreWindowCycles": 196521,
+        "raySamples": 374,
+        "framesByColumns": {
+          "32": 38,
+          "48": 0
+        },
+        "ppu": {
+          "publish": [
+            253,
+            255
+          ],
+          "lastScroll": [
+            259,
+            132
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Under the bridge": {
+        "viewsPerSecond": 15.14,
+        "n": 67,
+        "coreWindowCycles": 115133,
+        "raySamples": 166,
+        "framesByColumns": {
+          "32": 67,
+          "48": 0
+        },
+        "ppu": {
+          "publish": [
+            253,
+            252
+          ],
+          "lastScroll": [
+            259,
+            131
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "On the bridge": {
+        "viewsPerSecond": 8.3,
+        "n": 30,
+        "coreWindowCycles": 212563,
+        "raySamples": 418,
+        "framesByColumns": {
+          "32": 30,
+          "48": 0
+        },
+        "ppu": {
+          "publish": [
+            253,
+            248
+          ],
+          "lastScroll": [
+            259,
+            131
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Floodgate shut": {
+        "viewsPerSecond": 12.94,
+        "n": 57,
+        "coreWindowCycles": 134883,
+        "raySamples": 144,
+        "framesByColumns": {
+          "32": 0,
+          "48": 57
+        },
+        "ppu": {
+          "publish": [
+            253,
+            254
+          ],
+          "lastScroll": [
+            259,
+            131
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Floodgate open": {
+        "viewsPerSecond": 9.04,
+        "n": 38,
+        "coreWindowCycles": 195340,
+        "raySamples": 280,
+        "framesByColumns": {
+          "32": 0,
+          "48": 38
+        },
+        "ppu": {
+          "publish": [
+            253,
+            255
+          ],
+          "lastScroll": [
+            259,
+            128
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Mirror and reflected drone": {
+        "viewsPerSecond": 8.59,
+        "n": 33,
+        "coreWindowCycles": 204946,
+        "raySamples": 299,
+        "framesByColumns": {
+          "32": 0,
+          "48": 33
+        },
+        "ppu": {
+          "publish": [
+            253,
+            254
+          ],
+          "lastScroll": [
+            259,
+            128
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Lift at the upper dock": {
+        "viewsPerSecond": 10.62,
+        "n": 45,
+        "coreWindowCycles": 165141,
+        "raySamples": 215,
+        "framesByColumns": {
+          "32": 0,
+          "48": 45
+        },
+        "ppu": {
+          "publish": [
+            253,
+            249
+          ],
+          "lastScroll": [
+            259,
+            134
+          ],
+          "lateScrollWrites": 0
+        }
+      },
+      "Window shutter": {
+        "viewsPerSecond": 11.78,
+        "n": 51,
+        "coreWindowCycles": 149251,
+        "raySamples": 292,
+        "framesByColumns": {
+          "32": 51,
+          "48": 0
+        },
+        "ppu": {
+          "publish": [
+            253,
+            257
+          ],
+          "lastScroll": [
+            259,
+            129
+          ],
+          "lateScrollWrites": 0
+        }
+      }
+    },
+    "baselineMean": 11.23,
+    "colourMean": 10.67
+  },
+  "jsnes": {
+    "baseline": [
+      {
+        "name": "Spillway head",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 0,
+          "x": 181,
+          "y": 28,
+          "heading": 16,
+          "floor": 40,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 32
+        },
+        "n": 39,
+        "framesByColumns": {
+          "32": 39,
+          "48": 0,
+          "64": 0
+        },
+        "coreWindowCycles": 188756,
+        "raySamples": 374,
+        "viewsPerSecond": 9.36
+      },
+      {
+        "name": "Under the bridge",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 0,
+          "x": 181,
+          "y": 73,
+          "heading": 16,
+          "floor": 18,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 32
+        },
+        "n": 71,
+        "framesByColumns": {
+          "32": 71,
+          "48": 0,
+          "64": 0
+        },
+        "coreWindowCycles": 107822,
+        "raySamples": 166,
+        "viewsPerSecond": 16.18
+      },
+      {
+        "name": "On the bridge",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 0,
+          "x": 181,
+          "y": 73,
+          "heading": 32,
+          "floor": 72,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 12,
+          "gateTarget": 12,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 32
+        },
+        "n": 36,
+        "framesByColumns": {
+          "32": 36,
+          "48": 0,
+          "64": 0
+        },
+        "coreWindowCycles": 205081,
+        "raySamples": 418,
+        "viewsPerSecond": 8.59
+      },
+      {
+        "name": "Floodgate shut",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 1,
+          "x": 181,
+          "y": 85,
+          "heading": 16,
+          "floor": 10,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 48
+        },
+        "n": 59,
+        "framesByColumns": {
+          "32": 0,
+          "48": 59,
+          "64": 0
+        },
+        "coreWindowCycles": 129603,
+        "raySamples": 144,
+        "viewsPerSecond": 13.51
+      },
+      {
+        "name": "Floodgate open",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 1,
+          "x": 181,
+          "y": 88,
+          "heading": 16,
+          "floor": 8,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 12,
+          "gateTarget": 12,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 48
+        },
+        "n": 40,
+        "framesByColumns": {
+          "32": 0,
+          "48": 40,
+          "64": 0
+        },
+        "coreWindowCycles": 187906,
+        "raySamples": 280,
+        "viewsPerSecond": 9.38
+      },
+      {
+        "name": "Mirror and reflected drone",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 2,
+          "x": 146,
+          "y": 89,
+          "heading": 16,
+          "floor": 8,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 4,
+          "direct": 0,
+          "cast": 0,
+          "columns": 48
+        },
+        "n": 38,
+        "framesByColumns": {
+          "32": 0,
+          "48": 38,
+          "64": 0
+        },
+        "coreWindowCycles": 193328,
+        "raySamples": 299,
+        "viewsPerSecond": 9.11
+      },
+      {
+        "name": "Lift at the upper dock",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 3,
+          "x": 56,
+          "y": 69,
+          "heading": 16,
+          "floor": 40,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 48
+        },
+        "n": 48,
+        "framesByColumns": {
+          "32": 0,
+          "48": 48,
+          "64": 0
+        },
+        "coreWindowCycles": 155120,
+        "raySamples": 215,
+        "viewsPerSecond": 11.3
+      },
+      {
+        "name": "Window shutter",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 4,
+          "x": 119,
+          "y": 90,
+          "heading": 32,
+          "floor": 0,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 32
+        },
+        "n": 54,
+        "framesByColumns": {
+          "32": 54,
+          "48": 0,
+          "64": 0
+        },
+        "coreWindowCycles": 140948,
+        "raySamples": 292,
+        "viewsPerSecond": 12.44
+      }
+    ],
+    "colour": [
+      {
+        "name": "Spillway head",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 0,
+          "x": 181,
+          "y": 28,
+          "heading": 16,
+          "floor": 40,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 32
+        },
+        "n": 38,
+        "framesByColumns": {
+          "32": 38,
+          "48": 0,
+          "64": 0
+        },
+        "coreWindowCycles": 196408,
+        "raySamples": 374,
+        "viewsPerSecond": 8.97
+      },
+      {
+        "name": "Under the bridge",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 0,
+          "x": 181,
+          "y": 73,
+          "heading": 16,
+          "floor": 18,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 32
+        },
+        "n": 67,
+        "framesByColumns": {
+          "32": 67,
+          "48": 0,
+          "64": 0
+        },
+        "coreWindowCycles": 115147,
+        "raySamples": 166,
+        "viewsPerSecond": 15.2
+      },
+      {
+        "name": "On the bridge",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 0,
+          "x": 181,
+          "y": 73,
+          "heading": 32,
+          "floor": 72,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 12,
+          "gateTarget": 12,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 32
+        },
+        "n": 34,
+        "framesByColumns": {
+          "32": 34,
+          "48": 0,
+          "64": 0
+        },
+        "coreWindowCycles": 212575,
+        "raySamples": 418,
+        "viewsPerSecond": 8.33
+      },
+      {
+        "name": "Floodgate shut",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 1,
+          "x": 181,
+          "y": 85,
+          "heading": 16,
+          "floor": 10,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 48
+        },
+        "n": 56,
+        "framesByColumns": {
+          "32": 0,
+          "48": 56,
+          "64": 0
+        },
+        "coreWindowCycles": 134840,
+        "raySamples": 144,
+        "viewsPerSecond": 12.96
+      },
+      {
+        "name": "Floodgate open",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 1,
+          "x": 181,
+          "y": 88,
+          "heading": 16,
+          "floor": 8,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 12,
+          "gateTarget": 12,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 48
+        },
+        "n": 38,
+        "framesByColumns": {
+          "32": 0,
+          "48": 38,
+          "64": 0
+        },
+        "coreWindowCycles": 195406,
+        "raySamples": 280,
+        "viewsPerSecond": 9
+      },
+      {
+        "name": "Mirror and reflected drone",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 2,
+          "x": 146,
+          "y": 89,
+          "heading": 16,
+          "floor": 8,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 4,
+          "direct": 0,
+          "cast": 0,
+          "columns": 48
+        },
+        "n": 36,
+        "framesByColumns": {
+          "32": 0,
+          "48": 36,
+          "64": 0
+        },
+        "coreWindowCycles": 204908,
+        "raySamples": 299,
+        "viewsPerSecond": 8.62
+      },
+      {
+        "name": "Lift at the upper dock",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 3,
+          "x": 56,
+          "y": 69,
+          "heading": 16,
+          "floor": 40,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 48
+        },
+        "n": 45,
+        "framesByColumns": {
+          "32": 0,
+          "48": 45,
+          "64": 0
+        },
+        "coreWindowCycles": 165098,
+        "raySamples": 215,
+        "viewsPerSecond": 10.62
+      },
+      {
+        "name": "Window shutter",
+        "mode": "adaptive32-48",
+        "pose": {
+          "chapter": 4,
+          "x": 119,
+          "y": 90,
+          "heading": 32,
+          "floor": 0,
+          "aim": 0,
+          "lift": 5,
+          "liftTarget": 5,
+          "liftDrone": 0,
+          "shutter": 9,
+          "gate": 0,
+          "gateTarget": 0,
+          "mirrorDrone": 0,
+          "reflected": 0,
+          "direct": 0,
+          "cast": 0,
+          "columns": 32
+        },
+        "n": 51,
+        "framesByColumns": {
+          "32": 51,
+          "48": 0,
+          "64": 0
+        },
+        "coreWindowCycles": 149292,
+        "raySamples": 292,
+        "viewsPerSecond": 11.74
+      }
+    ],
+    "baselineMean": 11.23,
+    "colourMean": 10.68
+  },
   "deckDistanceSteps": 18,
   "deckDistanceWorldUnits": 8.64,
-  "method": "Identical stationary camera poses for three bridge ranges. Reported rates are fresh viewport swaps. Test overrides apply on the deck only and are removed before recording.",
   "bridgeDistanceTest": [
     {
       "name": "Facing along the deck",
@@ -28,8 +894,8 @@
       },
       "steps": 28,
       "worldUnits": 13.44,
-      "viewsPerSecond": 8.2,
-      "meanRenderCycles": 215324
+      "viewsPerSecond": 7.94,
+      "meanRenderCycles": 223475
     },
     {
       "name": "Facing along the deck",
@@ -54,8 +920,8 @@
       },
       "steps": 22,
       "worldUnits": 10.559999999999999,
-      "viewsPerSecond": 8.29,
-      "meanRenderCycles": 213056
+      "viewsPerSecond": 7.99,
+      "meanRenderCycles": 220723
     },
     {
       "name": "Facing along the deck",
@@ -80,8 +946,8 @@
       },
       "steps": 18,
       "worldUnits": 8.64,
-      "viewsPerSecond": 8.59,
-      "meanRenderCycles": 205094
+      "viewsPerSecond": 8.29,
+      "meanRenderCycles": 212563
     },
     {
       "name": "Looking down into the spillway",
@@ -106,8 +972,8 @@
       },
       "steps": 28,
       "worldUnits": 13.44,
-      "viewsPerSecond": 13.46,
-      "meanRenderCycles": 129987
+      "viewsPerSecond": 12.67,
+      "meanRenderCycles": 137976
     },
     {
       "name": "Looking down into the spillway",
@@ -132,8 +998,8 @@
       },
       "steps": 22,
       "worldUnits": 10.559999999999999,
-      "viewsPerSecond": 13.43,
-      "meanRenderCycles": 129984
+      "viewsPerSecond": 12.72,
+      "meanRenderCycles": 137918
     },
     {
       "name": "Looking down into the spillway",
@@ -158,266 +1024,8 @@
       },
       "steps": 18,
       "worldUnits": 8.64,
-      "viewsPerSecond": 13.43,
-      "meanRenderCycles": 129983
-    }
-  ],
-  "adaptiveMeasurements": [
-    {
-      "name": "Spillway head",
-      "mode": "adaptive32-48",
-      "pose": {
-        "chapter": 0,
-        "x": 181,
-        "y": 28,
-        "heading": 16,
-        "floor": 40,
-        "aim": 0,
-        "lift": 5,
-        "liftTarget": 5,
-        "liftDrone": 0,
-        "shutter": 9,
-        "gate": 0,
-        "gateTarget": 0,
-        "mirrorDrone": 0,
-        "reflected": 0,
-        "direct": 0,
-        "cast": 0,
-        "columns": 32
-      },
-      "n": 39,
-      "framesByColumns": {
-        "32": 39,
-        "48": 0,
-        "64": 0
-      },
-      "coreWindowCycles": 188756,
-      "raySamples": 374,
-      "viewsPerSecond": 9.36
-    },
-    {
-      "name": "Under the bridge",
-      "mode": "adaptive32-48",
-      "pose": {
-        "chapter": 0,
-        "x": 181,
-        "y": 73,
-        "heading": 16,
-        "floor": 18,
-        "aim": 0,
-        "lift": 5,
-        "liftTarget": 5,
-        "liftDrone": 0,
-        "shutter": 9,
-        "gate": 0,
-        "gateTarget": 0,
-        "mirrorDrone": 0,
-        "reflected": 0,
-        "direct": 0,
-        "cast": 0,
-        "columns": 32
-      },
-      "n": 71,
-      "framesByColumns": {
-        "32": 71,
-        "48": 0,
-        "64": 0
-      },
-      "coreWindowCycles": 107822,
-      "raySamples": 166,
-      "viewsPerSecond": 16.18
-    },
-    {
-      "name": "On the bridge",
-      "mode": "adaptive32-48",
-      "pose": {
-        "chapter": 0,
-        "x": 181,
-        "y": 73,
-        "heading": 32,
-        "floor": 72,
-        "aim": 0,
-        "lift": 5,
-        "liftTarget": 5,
-        "liftDrone": 0,
-        "shutter": 9,
-        "gate": 12,
-        "gateTarget": 12,
-        "mirrorDrone": 0,
-        "reflected": 0,
-        "direct": 0,
-        "cast": 0,
-        "columns": 32
-      },
-      "n": 36,
-      "framesByColumns": {
-        "32": 36,
-        "48": 0,
-        "64": 0
-      },
-      "coreWindowCycles": 205081,
-      "raySamples": 418,
-      "viewsPerSecond": 8.59
-    },
-    {
-      "name": "Floodgate shut",
-      "mode": "adaptive32-48",
-      "pose": {
-        "chapter": 1,
-        "x": 181,
-        "y": 85,
-        "heading": 16,
-        "floor": 10,
-        "aim": 0,
-        "lift": 5,
-        "liftTarget": 5,
-        "liftDrone": 0,
-        "shutter": 9,
-        "gate": 0,
-        "gateTarget": 0,
-        "mirrorDrone": 0,
-        "reflected": 0,
-        "direct": 0,
-        "cast": 0,
-        "columns": 48
-      },
-      "n": 59,
-      "framesByColumns": {
-        "32": 0,
-        "48": 59,
-        "64": 0
-      },
-      "coreWindowCycles": 129603,
-      "raySamples": 144,
-      "viewsPerSecond": 13.51
-    },
-    {
-      "name": "Floodgate open",
-      "mode": "adaptive32-48",
-      "pose": {
-        "chapter": 1,
-        "x": 181,
-        "y": 88,
-        "heading": 16,
-        "floor": 8,
-        "aim": 0,
-        "lift": 5,
-        "liftTarget": 5,
-        "liftDrone": 0,
-        "shutter": 9,
-        "gate": 12,
-        "gateTarget": 12,
-        "mirrorDrone": 0,
-        "reflected": 0,
-        "direct": 0,
-        "cast": 0,
-        "columns": 48
-      },
-      "n": 40,
-      "framesByColumns": {
-        "32": 0,
-        "48": 40,
-        "64": 0
-      },
-      "coreWindowCycles": 187906,
-      "raySamples": 280,
-      "viewsPerSecond": 9.38
-    },
-    {
-      "name": "Mirror and reflected drone",
-      "mode": "adaptive32-48",
-      "pose": {
-        "chapter": 2,
-        "x": 146,
-        "y": 89,
-        "heading": 16,
-        "floor": 8,
-        "aim": 0,
-        "lift": 5,
-        "liftTarget": 5,
-        "liftDrone": 0,
-        "shutter": 9,
-        "gate": 0,
-        "gateTarget": 0,
-        "mirrorDrone": 0,
-        "reflected": 4,
-        "direct": 0,
-        "cast": 0,
-        "columns": 48
-      },
-      "n": 38,
-      "framesByColumns": {
-        "32": 0,
-        "48": 38,
-        "64": 0
-      },
-      "coreWindowCycles": 193328,
-      "raySamples": 299,
-      "viewsPerSecond": 9.11
-    },
-    {
-      "name": "Lift at the upper dock",
-      "mode": "adaptive32-48",
-      "pose": {
-        "chapter": 3,
-        "x": 56,
-        "y": 69,
-        "heading": 16,
-        "floor": 40,
-        "aim": 0,
-        "lift": 5,
-        "liftTarget": 5,
-        "liftDrone": 0,
-        "shutter": 9,
-        "gate": 0,
-        "gateTarget": 0,
-        "mirrorDrone": 0,
-        "reflected": 0,
-        "direct": 0,
-        "cast": 0,
-        "columns": 48
-      },
-      "n": 48,
-      "framesByColumns": {
-        "32": 0,
-        "48": 48,
-        "64": 0
-      },
-      "coreWindowCycles": 155120,
-      "raySamples": 215,
-      "viewsPerSecond": 11.3
-    },
-    {
-      "name": "Window shutter",
-      "mode": "adaptive32-48",
-      "pose": {
-        "chapter": 4,
-        "x": 119,
-        "y": 90,
-        "heading": 32,
-        "floor": 0,
-        "aim": 0,
-        "lift": 5,
-        "liftTarget": 5,
-        "liftDrone": 0,
-        "shutter": 9,
-        "gate": 0,
-        "gateTarget": 0,
-        "mirrorDrone": 0,
-        "reflected": 0,
-        "direct": 0,
-        "cast": 0,
-        "columns": 32
-      },
-      "n": 54,
-      "framesByColumns": {
-        "32": 54,
-        "48": 0,
-        "64": 0
-      },
-      "coreWindowCycles": 140948,
-      "raySamples": 292,
-      "viewsPerSecond": 12.44
+      "viewsPerSecond": 12.74,
+      "meanRenderCycles": 137977
     }
   ],
   "audioRegisterEvents": {
@@ -465,20 +1073,6 @@
       "direct": 0,
       "cast": 0,
       "columns": 32
-    }
-  },
-  "romSha256": "715f6c98fb3842769a8defc6f270f9123dd629efac0716eee87ea20dec1b9596",
-  "rendererComparison": {
-    "baselineCommit": "9faf08c",
-    "baselineViewsPerSecond": {
-      "Spillway head": 7.86,
-      "Under the bridge": 14.62,
-      "On the bridge": 7.39,
-      "Floodgate shut": 12.3,
-      "Floodgate open": 8.31,
-      "Mirror and reflected drone": 8.11,
-      "Lift at the upper dock": 10.18,
-      "Window shutter": 11.1
     }
   }
 }

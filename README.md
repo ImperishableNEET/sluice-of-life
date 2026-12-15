@@ -59,7 +59,9 @@ The engine ray-marches a BSP-classified room with fixed-point arithmetic. Height
 
 The showcase switches between **32 and 48 rays** while holding the horizontal field of view at about **77 degrees**. It favors 32 rays throughout the bridge area and uses recent rendering time to adjust quality elsewhere. The APU supplies the lift motor and dock chime, floodgate ratchet and latch, and shutter pitch sweeps.
 
-The optimized hydraulic build averages **11.23 fresh views per second** across eight matched camera poses in JSNES, up from **9.98** at the same ray counts. It caches ceiling projections and uploads each view across three vblanks. Shortening the bridge deck's draw range from 13.4 to 8.6 world units raised the along-deck test from **8.20 to 8.59 fresh views per second**. The included MP4 shows the actual ROM output and audio.
+The colour pass averages **10.67 fresh views per second in Mesen 2.1.1 (NTSC)** across eight matched poses, down from **11.23** before the pass. JSNES measured **10.68**, down from **11.23**. Every pose slowed slightly with the added wall shading and palette selection. All eight still used the same ray widths and sample counts. Mesen recorded no late scroll writes.
+
+The scene uses charcoal overhead, gray checker-patterned floors, directionally shaded concrete walls with a darker distance band, cyan water, amber bridge metal with a dark underside, and a red floodgate. The NES shares one three-colour palette plus black across each 16×16 background area. The amber bridge palette takes priority when it shares an area with water or the gate. Fine edges can pick up a neighbour's tint, so surface patterns and lightness carry detail inside each area. The game still uploads views over three vblanks.
 
 ## Build from source
 
@@ -82,3 +84,12 @@ npm run capture
 ```
 
 The JSNES script follows the showcase route, checks the room mechanics, and records the eight stationary benchmark poses. It writes raw RGB video, 48 kHz stereo PCM, frame markers, and measurements to `capture/`. Allow roughly 400 MB for the raw capture. Set `SLUICE_ROM` to an absolute path to benchmark a different local build.
+
+
+For cycle-timed measurements, configure an NES controller on port 1 in Mesen 2.1.1 and run the headless Lua benchmark with the NTSC ROM.
+
+```sh
+Mesen --enableStdout --testRunner src/benchmark_mesen.lua release/sluice-of-life.nes
+```
+
+Both emulators measure completed viewport presentations per emulated second. The benchmark does not count repeated TV refreshes as new views.

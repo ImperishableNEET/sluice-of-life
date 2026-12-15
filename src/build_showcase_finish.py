@@ -9,6 +9,7 @@ from build_live import projection_pages, table
 from build_middle_showcase import BANK, direction_banks
 from build_adaptive_showcase import adaptive_source
 from build_showcase import ROOT
+from colour import colour_source
 
 CONTROLS=(
     ("D PAD","MOVE AND TURN"),
@@ -345,6 +346,7 @@ other_labels:
             tiles[:end]=[192+t for t in tiles[:end]]
         source+="\n"+table(f"card_line_{i}",tiles+[255])
     constants.update(prompt_row=len(CARD)-1,card_count=len(CARD),deck_distance=distance)
+    source=colour_source(source)
     source=re.sub(r"#(\d+)",lambda m:f"#${int(m[1]):02X}",source)
     code,labels=assemble(source,constants)
     assert len(code)<0x3ffa
