@@ -2,9 +2,11 @@
 
 **IMPERISHABLE_NEET, 2026**
 
-Sluice of Life is an experimental first-person NES raycaster demo inspired by Doom and Build Engine games. It runs on an NTSC NES with an MMC3 cartridge. The NES CPU renders an original room with an overlook, stairs, a sloped spillway, and a bridge you can cross or walk beneath. The floodgate rotates and changes collision and sightlines. The mirror reflects the view around a blind corner, and the lift exposes a firing slot on the way down.
+Sluice of Life is an experimental first-person NES raycaster demo inspired by Doom and Build Engine games.
 
 **[Play in your browser](https://imperishableneet.github.io/sluice-of-life/)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 28-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
+
+Walk beneath a bridge, loop around and cross its deck, then use a working security mirror to spot a drone around a blind corner.
 
 [![Sluice of Life NES title screen](media/controls.png)](https://imperishableneet.github.io/sluice-of-life/)
 
@@ -18,34 +20,24 @@ The two bridge views share the same position and heading at different elevations
 
 ## Play
 
-[Open the browser player](https://imperishableneet.github.io/sluice-of-life/) and choose **Play Sluice of Life**. Press **X** or tap **Fire** to start the hydraulic run. Press **Enter** or tap **Start** for checkpoint practice. Use the arrow keys to move and turn, **X** to fire, **Z** for the gate or shutter, and **Shift** for the lift. Press **N** to jump to the next checkpoint. On a phone, tap **Start**, then use the D-pad with **Fire**, **Gate / shutter**, or **Lift**. Tap **Next** to change checkpoints. Gamepads are also supported.
+Open the browser player or load the ROM in an NTSC NES emulator with MMC3 support. Tested in Mesen 2.1.1 and JSNES 3.1.0. Physical NES testing is pending.
 
-For local play, open the ROM in an NES emulator that supports MMC3. Press **A** for the hydraulic run or **Start** for checkpoint practice. The demo was tested in JSNES 3.1.0. Physical NES testing is pending.
+| Action | Keyboard | Touch | NES pad |
+| --- | --- | --- | --- |
+| Choose Run at the title screen | X | Fire | A |
+| Choose Practice at the title screen | Enter | Start | Start |
+| Move and turn | Arrow keys | D-pad | D-pad |
+| Fire | X | Fire | A |
+| Toggle gate or shutter | Z | Gate / shutter | B |
+| Toggle lift | Shift | Lift | Select |
+| Restart Run or retry a Practice checkpoint | Enter | Start | Start |
+| Next checkpoint in Practice | N | Next | Start + B |
 
-| NES control | Action |
-| --- | --- |
-| Up / Down | Move forward / backward |
-| Left / Right | Turn |
-| A | Fire |
-| B | Toggle the floodgate or shutter, depending on location |
-| Select | Toggle the lift |
-| Start | Reset the current checkpoint |
-| Start + B | Cycle showcase checkpoints |
+The browser also supports gamepads.
 
 ## Light all six lamps
 
-In the hydraulic run, cross the open floodgate, climb onto the bridge deck, clear the mirror drone, close the shutter to power the lift, clear the lift drone, then descend the stairs and pass through the opening exit gate. The spillway drains after the gate crossing. Start restarts the run.
-
-In practice, each checkpoint has one task. The orange lamp marks your current checkpoint. Cleared lamps stay lit through retries and checkpoint changes until you power off or reload the ROM.
-
-1. Pass under the bridge, open the gate, and loop around to reach the deck.
-2. Swing the floodgate open and walk through.
-3. Find the drone in the mirror, round the corner and fire directly.
-4. Ride the lift down and fire through the slot as it comes into view.
-5. Close the window shutter.
-6. Descend the stairs to the lower landing.
-
-![All six lamps lit](media/all-done.png)
+In Run, explore the facility and get its machinery working. Light all six lamps to open the exit, then walk through to finish. In Practice, jump directly to an encounter. Cleared lamps stay lit as you retry or switch checkpoints.
 
 ## Animated title
 
@@ -59,7 +51,7 @@ The engine ray-marches a BSP-classified room with fixed-point arithmetic. Height
 
 The showcase switches between **32 and 48 rays** while holding the horizontal field of view at about **77 degrees**. It favors 32 rays throughout the bridge area and uses recent rendering time to adjust quality elsewhere. The APU supplies the lift motor and dock chime, floodgate ratchet and latch, and shutter pitch sweeps.
 
-The colour pass averages **10.67 fresh views per second in Mesen 2.1.1 (NTSC)** across eight matched poses, down from **11.23** before the pass. JSNES measured **10.68**, down from **11.23**. Every pose slowed slightly with the added wall shading and palette selection. All eight still used the same ray widths and sample counts. Mesen recorded no late scroll writes.
+The colour pass averages **10.67 fresh views per second in Mesen 2.1.1 (NTSC)** and **10.68 in JSNES 3.1.0**. Both are down about **5%** from 11.23 across the same eight poses, with matching ray widths and sample counts. Mesen recorded no late scroll writes. [Per-pose benchmark data](benchmarks/adaptive-final.json)
 
 The scene uses charcoal overhead, gray checker-patterned floors, directionally shaded concrete walls with a darker distance band, cyan water, amber bridge metal with a dark underside, and a red floodgate. The NES shares one three-colour palette plus black across each 16×16 background area. The amber bridge palette takes priority when it shares an area with water or the gate. Fine edges can pick up a neighbour's tint, so surface patterns and lightness carry detail inside each area. The game still uploads views over three vblanks.
 
@@ -84,7 +76,6 @@ npm run capture
 ```
 
 The JSNES script follows the showcase route, checks the room mechanics, and records the eight stationary benchmark poses. It writes raw RGB video, 48 kHz stereo PCM, frame markers, and measurements to `capture/`. Allow roughly 400 MB for the raw capture. Set `SLUICE_ROM` to an absolute path to benchmark a different local build.
-
 
 For cycle-timed measurements, configure an NES controller on port 1 in Mesen 2.1.1 and run the headless Lua benchmark with the NTSC ROM.
 
