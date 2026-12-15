@@ -4,7 +4,7 @@
 
 Sluice of Life is a first-person NES raycaster demo inspired by Doom and Build Engine games. It runs on an NTSC NES with an MMC3 cartridge. The NES CPU renders an original room with an overlook, stairs, a sloped spillway, and a bridge you can cross or walk beneath. The floodgate rotates and changes collision and sightlines. The mirror reflects the view around a blind corner, and the lift exposes a firing slot on the way down.
 
-**[Play in your browser](https://imperishableneet.github.io/sluice-of-life/)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 29-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
+**[Play in your browser](https://imperishableneet.github.io/sluice-of-life/)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 28-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
 
 [![The drone reflected in the security mirror](media/security-mirror.png)](media/mirror-first.mp4)
 
@@ -59,7 +59,7 @@ The engine ray-marches a BSP-classified room with fixed-point arithmetic. Height
 
 The showcase switches between **32 and 48 rays** while holding the horizontal field of view at about **77 degrees**. It favors 32 rays throughout the bridge area and uses recent rendering time to adjust quality elsewhere. The APU supplies the lift motor and dock chime, floodgate ratchet and latch, and shutter pitch sweeps.
 
-The final build averaged **10.05 fresh views per second** across eight matched camera poses in JSNES. Shortening the bridge deck's draw range from 13.4 to 8.6 world units raised the along-deck test from **7.1 to 7.5 fresh views per second**. The included MP4 shows the actual ROM output and audio.
+The optimized hydraulic build averages **11.23 fresh views per second** across eight matched camera poses in JSNES, up from **9.98** at the same ray counts. It caches ceiling projections and uploads each view across three vblanks. Shortening the bridge deck's draw range from 13.4 to 8.6 world units raised the along-deck test from **8.20 to 8.59 fresh views per second**. The included MP4 shows the actual ROM output and audio.
 
 ## Build from source
 
