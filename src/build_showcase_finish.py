@@ -16,7 +16,7 @@ CONTROLS=(
     ("B","FIRE"),
     ("A","USE MACHINERY"),
     ("START","RETRY"),
-    ("SELECT","NEXT IN PRACTICE"),
+    ("SELECT","SCENE SELECT"),
 )
 CARD=(
     *((row, " " * 28) for row in (3, 4, 5)),
@@ -24,7 +24,7 @@ CARD=(
     *((10+2*i, f"{key:>9}  {action:<15}") for i,(key,action) in enumerate(CONTROLS)),
     (26,"IMPERISHABLE_NEET, 2026"),
     # The prompt is last so the blink loop can reuse its string pointer.
-    (23,"A RUN   START PRACTICE"),
+    (23,"PRESS START TO PLAY"),
 )
 
 def logo_tiles(frame):

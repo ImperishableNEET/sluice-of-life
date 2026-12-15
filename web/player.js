@@ -3,7 +3,7 @@ const cover = document.querySelector("#cover");
 const play = document.querySelector("#play");
 const pause = document.querySelector("#pause");
 const status = document.querySelector("#status");
-const romUrl = "release/sluice-of-life.nes?v=355864c059e4";
+const romUrl = "release/sluice-of-life.nes?v=410ee34e5cc4";
 let rom;
 let player;
 let running = false;
@@ -48,9 +48,9 @@ function showCheckpoint() {
   next.disabled = Boolean(run);
   const message = mem[0xcb] === 2
     ? complete === 63 ? (run && !mem[0xda] ? "All six lamps are lit. Walk through the opening at the foot of the stairs." : "All six goals complete.")
-    : complete & (1 << mem[0xa8]) ? "Goal complete! Tap Next or press N to change checkpoints."
+    : complete & (1 << mem[0xa8]) ? "Goal complete! Tap Scenes or press N for the next scene."
     : (run ? runHints : hints)[mem[0xa8]] || "Playing."
-    : "Press Z or tap Use for Run. Enter or Start opens Practice.";
+    : "Press Enter or tap Start to play. N or Scenes opens Scene Select.";
   if (status.textContent !== message) status.textContent = message;
 }
 setInterval(showCheckpoint, 150);

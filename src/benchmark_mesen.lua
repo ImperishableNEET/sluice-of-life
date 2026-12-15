@@ -94,7 +94,7 @@ end
 emu.addEventCallback(function()
  frames=frames+1
  if index==0 then
-   if frames>120 then print("Title did not accept Start"); emu.stop(2); return end
+   if frames>120 then print("Title did not accept Select"); emu.stop(2); return end
    if read(0xcb)==2 and read(0x46)>3 then
      local state=emu.getState()
      assert(state.region=="Ntsc" and state.clockRate==clock,"This benchmark requires NTSC")
@@ -106,5 +106,5 @@ emu.addEventCallback(function()
  end
 end,emu.eventType.endFrame)
 emu.addEventCallback(function()
-  if frames>12 and frames<30 then emu.setInput({start=true},0) end
+  if frames>12 and frames<30 then emu.setInput({select=true},0) end
 end,emu.eventType.inputPolled)

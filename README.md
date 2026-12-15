@@ -24,19 +24,19 @@ Open the browser player or load the ROM in an NTSC NES emulator with MMC3 suppor
 
 | Action | Keyboard | Touch | NES pad |
 | --- | --- | --- | --- |
-| Choose Run at the title screen | Z | Use | A |
-| Choose Practice at the title screen | Enter | Start | Start |
+| Start the game | Enter | Start | Start |
+| Open Scene Select at the title screen | N | Scenes | Select |
 | Move and turn | Arrow keys | D-pad | D-pad |
 | Fire | X | Fire | B |
 | Use nearby gate, shutter, or lift | Z | Use | A |
-| Restart Run or retry a Practice checkpoint | Enter | Start | Start |
-| Next checkpoint in Practice | N | Next | Select |
+| Restart the game or retry a scene | Enter | Start | Start |
+| Next scene in Scene Select | N | Scenes | Select |
 
 The browser also supports gamepads.
 
 ## Light all six lamps
 
-In Run, explore the facility and get its machinery working. Light all six lamps to open the exit, then walk through to finish. In Practice, jump directly to an encounter. Cleared lamps stay lit as you retry or switch checkpoints.
+Explore the facility and get its machinery working. Light all six lamps to open the exit, then walk through to finish. Scene Select lets you revisit individual encounters. Cleared lamps stay lit as you retry or switch scenes.
 
 ## Animated title
 

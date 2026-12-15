@@ -184,7 +184,7 @@ async function run() {
     capture=true;
     mark("00-controls",70);
     capture=false;
-    press("START",()=>mem[0xcb]===2,18);
+    press("SELECT",()=>mem[0xcb]===2,18);
   }
   tick(136);
   assert(mem[0x46]>3,JSON.stringify({state:state(),views:mem[0x46],started:mem[0xa9],done:mem[0xaa],column:mem[5],t:mem[0x8a],cycles:cpu.cycles,pc:cpu.REG_PC}));
@@ -362,7 +362,7 @@ async function run() {
     nes.loadROM(rom);
     mem=nes.cpu.mem;
     tick(25);
-    press("A",()=>mem[0xcb]===2,25);
+    press("START",()=>mem[0xcb]===2,25);
     assert.equal(mem[0xd6],1);
     assert.equal(state().chapter,1);
     hold("A",1);

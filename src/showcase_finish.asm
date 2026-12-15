@@ -102,10 +102,10 @@ blink_done:
 poll_title:
   JSR @input
   LDA $0E
-  AND #$90
+  AND #$B0
   BEQ @controls_input_frame
-  ; A starts the connected run. Start opens checkpoint practice.
-  AND #$10
+  ; Start or A begins the run. Select opens the scene picker.
+  AND #$20
   BNE @title_practice
   LDA #1
   STA $D6
