@@ -11,7 +11,7 @@ h1 span { color: var(--accent); }
 .cabinet { position: relative; border: 1px solid var(--line); box-shadow: 0 12px 35px #0006; }
 #screen { width: 100%; aspect-ratio: 16 / 15; background: #000; }
 #screen canvas { display: block; margin: auto; }
-.cover { position: absolute; inset: 0; display: grid; place-items: center; background: #080d17bb url("../media/bridge-deck.png?v=f23876e42ace") center / cover; background-blend-mode: multiply; image-rendering: pixelated; }
+.cover { position: absolute; inset: 0; display: grid; place-items: center; background: #080d17bb url("../media/bridge-deck.png?v=355864c059e4") center / cover; background-blend-mode: multiply; image-rendering: pixelated; }
 .cover[hidden] { display: none; }
 button { background: #17273a; border: 1px solid #44617a; color: var(--fg); border-radius: 4px; padding: .55rem .75rem; font: inherit; cursor: pointer; }
 button:disabled { opacity: .65; cursor: default; }
@@ -43,8 +43,7 @@ a { color: var(--accent); text-underline-offset: 3px; }
 [data-button="RIGHT"] { grid-area: right; }
 [data-button="DOWN"] { grid-area: down; }
 .actions { grid-template-columns: repeat(3,minmax(0,1fr)); width: min(52%, 265px); }
-.actions [data-button="B"] { grid-column: span 2; }
-.actions [data-button="A"] { color: #ffe8bc; border-color: #de9456; background: #512820; }
+.actions [data-button="B"] { color: #ffe8bc; border-color: #de9456; background: #512820; }
 .actions [data-button="START"] { color: var(--accent); }
 .controller button[data-held] { color: var(--bg); background: var(--accent); }
 #status { min-height: 3em; line-height: 1.35; }

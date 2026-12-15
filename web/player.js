@@ -3,7 +3,7 @@ const cover = document.querySelector("#cover");
 const play = document.querySelector("#play");
 const pause = document.querySelector("#pause");
 const status = document.querySelector("#status");
-const romUrl = "release/sluice-of-life.nes?v=f23876e42ace";
+const romUrl = "release/sluice-of-life.nes?v=355864c059e4";
 let rom;
 let player;
 let running = false;
@@ -23,10 +23,10 @@ function endTap(source) {
 // Read the same title state and checkpoint bytes as the ROM capture tests.
 const hints = [
   "Spillway · Go under the bridge, open the gate, then loop left onto the deck.",
-  "Floodgate · Use Gate (Z) to swing the gate clear, then walk through.",
+  "Floodgate · Press Use (Z) to swing the gate clear, then walk through.",
   "Mirror · Spot the drone, move forward, then turn right for a direct shot.",
-  "Lift · Turn slightly right and board. Use Lift (Shift) and fire on the way down.",
-  "Shutter · Close the window with Shutter (Z).",
+  "Lift · Turn slightly right and board. Press Use (Z) and fire on the way down.",
+  "Shutter · Close the window with Use (Z).",
   "Stairs · Walk forward down the steps. Turn around to climb back up."
 ];
 
@@ -44,13 +44,13 @@ function showCheckpoint() {
   const mem = player.nes.cpu.mem;
   const complete = mem[0xd1];
   const run = mem[0xd6];
-  const next = document.querySelector('[data-button="START B"]');
+  const next = document.querySelector('[data-button="SELECT"]');
   next.disabled = Boolean(run);
   const message = mem[0xcb] === 2
     ? complete === 63 ? (run && !mem[0xda] ? "All six lamps are lit. Walk through the opening at the foot of the stairs." : "All six goals complete.")
     : complete & (1 << mem[0xa8]) ? "Goal complete! Tap Next or press N to change checkpoints."
     : (run ? runHints : hints)[mem[0xa8]] || "Playing."
-    : "Press X or tap Fire for the run. Enter or Start opens practice.";
+    : "Press Z or tap Use for Run. Enter or Start opens Practice.";
   if (status.textContent !== message) status.textContent = message;
 }
 setInterval(showCheckpoint, 150);
@@ -166,7 +166,7 @@ pause.addEventListener("click", () => {
 
 const keys = {
   ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
-  KeyN: "START B", KeyX: "A", KeyZ: "B", Enter: "START", ShiftLeft: "SELECT", ShiftRight: "SELECT"
+  KeyN: "SELECT", KeyX: "B", KeyZ: "A", Enter: "START"
 };
 document.addEventListener("keydown", (event) => {
   if (!running || !Object.hasOwn(keys, event.code) || event.ctrlKey ||

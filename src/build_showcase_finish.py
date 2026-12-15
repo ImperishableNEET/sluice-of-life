@@ -13,11 +13,10 @@ from colour import colour_source
 
 CONTROLS=(
     ("D PAD","MOVE AND TURN"),
-    ("A","FIRE"),
-    ("B","GATE OR SHUTTER"),
-    ("SELECT","USE LIFT"),
+    ("B","FIRE"),
+    ("A","USE MACHINERY"),
     ("START","RETRY"),
-    ("START + B","NEXT IN PRACTICE"),
+    ("SELECT","NEXT IN PRACTICE"),
 )
 CARD=(
     *((row, " " * 28) for row in (3, 4, 5)),
@@ -148,19 +147,50 @@ room_interrupt:""",1)
     source=source.replace("nmi_exit:\n  PLA", "nmi_exit:\n  JSR @sample_pad\n  PLA",1)
     source=source.replace("  STA $14\n  LDA #0\n  STA $2001", "  STA $CC\n  LDA #0\n  STA $2001",1)
     start=source.index("main:\n")
-    end=source.index("  AND #64\n  BEQ @reset_chapter",start)
+    end=source.index("shot:\n",start)
     source=source[:start]+"""main:
   JSR @consume_pad
+  BNE @retry
+  LDA $D6
+  BNE @actions
+  LDA $38
+  AND #32
   BEQ @actions
-  LDA $0E
-"""+source[end:]
-    start=source.index("held_start:\n")
-    end=source.index("  LDA $38\n  AND #$40",start)
-    source=source[:start]+"""actions:
+  INC $A8
+  LDA $A8
+  CMP #6
+  BCC @practice_restart
+  LDA #0
+  STA $A8
+practice_restart:
+  JMP @restart
+retry:
+  LDA $D6
+  BEQ @practice_restart
+  LDA #0
+  STA $D1
+  STA $D7
+  STA $D8
+  STA $DA
+  LDA #48
+  STA $D9
+  LDA #1
+  STA $A8
+  JMP @restart
+actions:
   LDA #0
   STA $11
   STA $17
+  LDA $38
+  AND #128
+  BEQ @shot
+  JSR @use_machinery
 """+source[end:]
+    source=source.replace("shot:\n  LDA $38\n  BPL @gate",
+                          "shot:\n  LDA $38\n  AND #64\n  BEQ @gate",1)
+    start=source.index("lift_action:\n")
+    end=source.index("lift_tick:\n",start)
+    source=source[:start]+"lift_action:\n"+source[end:]
     source=source.replace("  JSR @hud\n", "  JSR @mission\n  JSR @rail\n  JSR @hud\n",1)
     source=source.replace("  LDA $47\n  BEQ @nmi_exit\n  JSR @foley", """  LDA $47
   BEQ @check_award
@@ -193,30 +223,6 @@ footer:
   LDX #0
 spawn_checkpoint:
   LDA @chapter_x,X""",1)
-    source=source.replace("  BEQ @actions\n  LDA $0E\n  AND #64", """  BEQ @actions
-  LDA $D6
-  BEQ @practice_start
-  LDA #0
-  STA $D1
-  STA $D7
-  STA $D8
-  STA $DA
-  LDA #48
-  STA $D9
-  LDA #1
-  STA $A8
-  JMP @restart
-practice_start:
-  LDA $0E
-  AND #64""",1)
-    source=source.replace("lift_action:\n  LDA $38", """lift_action:
-  LDA $D6
-  BEQ @powered_lift
-  LDA $D1
-  AND #16
-  BEQ @lift_tick
-powered_lift:
-  LDA $38""",1)
     source=source.replace("  CMP #194\n  BCS @spillway_rail\n  AND #7", """  CMP #194
   BCS @spillway_rail
   LDA $D6
@@ -260,9 +266,9 @@ east_terrain:
   CPY #128""",1)
     source+="\n"+(ROOT/"mission.asm").read_text()
     _,glyphs=graphics()
-    hints={"bridge":"TO DECK","ramp":"UP RAMP","open":"B  OPEN","pass":"GO THRU",
-           "corner":"ROUND IT","fire":"A  FIRE","lift":"TO LIFT","select":"SELECT","slot":"AIM SLOT",
-           "close":"B  CLOSE","stairs":"GO DOWN","clear":"CLEARED","finish":"ALL DONE","exit":"TO EXIT"}
+    hints={"bridge":"TO DECK","ramp":"UP RAMP","open":"A  OPEN","pass":"GO THRU",
+           "corner":"ROUND IT","fire":"B  FIRE","lift":"TO LIFT","select":"A  LIFT","slot":"AIM SLOT",
+           "close":"A  CLOSE","stairs":"GO DOWN","clear":"CLEARED","finish":"ALL DONE","exit":"TO EXIT"}
     for i,(key,text) in enumerate(hints.items()):
         assert len(text)<=8
         constants["hint_"+key]=8*i

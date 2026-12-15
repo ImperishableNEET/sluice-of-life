@@ -277,3 +277,55 @@ play_award:
   STA $4006
   STX $4007
   RTS
+
+; One press operates the machinery within reach. Lift coordinates match
+; the platform collision bounds. Gate and shutter have disjoint zones.
+use_machinery:
+  LDY $00
+  LDA $01
+  JSR @lift_bounds
+  BCC @use_gate
+  LDA $D6
+  BEQ @use_lift
+  LDA $D1
+  AND #16
+  BEQ @use_done
+use_lift:
+  LDA $48
+  EOR #5
+  STA $48
+  LDA #1
+  STA $49
+  RTS
+use_gate:
+  LDA $00
+  CMP #154
+  BCC @use_shutter
+  CMP #202
+  BCS @use_done
+  LDA $01
+  CMP #83
+  BCC @use_done
+  CMP #134
+  BCS @use_done
+  LDA $57
+  EOR #12
+  STA $57
+  LDA #1
+  STA $58
+  RTS
+use_shutter:
+  CMP #103
+  BCC @use_done
+  CMP #139
+  BCS @use_done
+  LDA $01
+  CMP #71
+  BCC @use_done
+  CMP #104
+  BCS @use_done
+  LDA $1A
+  EOR #10
+  STA $1A
+use_done:
+  RTS

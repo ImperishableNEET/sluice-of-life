@@ -118,7 +118,7 @@ async function run() {
   function chapter(number) {
     while (mem[0xa8]!==number) {
       const next=(mem[0xa8]+1)%6;
-      press(["START","B"],(s)=>s.chapter===next,22);
+      press(polished?"SELECT":["START","B"],(s)=>s.chapter===next,22);
     }
   }
   const rotate=(button,h)=>press(button,(s)=>s.heading===h,16);
@@ -201,7 +201,7 @@ async function run() {
   capture=false;
   profile("Under the bridge");
   move((s)=>s.y>=88);
-  press("B",(s)=>s.gateTarget===12);
+  press(polished?"A":"B",(s)=>s.gateTarget===12);
   until((s)=>s.gate===12);
   move((s)=>s.y>=118);
   rotate("LEFT",0);
@@ -239,7 +239,7 @@ async function run() {
   mark("08-gate-blocked",24);
   press("DOWN",(s)=>s.y<=88,14);
   mark("09-gate-before-swing",17);
-  press("B",(s)=>s.gateTarget===12);
+  press(polished?"A":"B",(s)=>s.gateTarget===12);
   until((s)=>s.gate===12);
   tick(19);
   mark("10-gate-open",28);
@@ -255,7 +255,7 @@ async function run() {
   profile("Mirror and reflected drone");
   capture=true;
   mark("12-reflected-drone",54);
-  press("A",()=>mem[0x11]===1,20);
+  press(polished?"B":"A",()=>mem[0x11]===1,20);
   assert.equal(state().mirrorDrone,0);
   move((s)=>s.y>=104);
   mark("13-nearer-reflection",47);
@@ -264,7 +264,7 @@ async function run() {
   if (!(state().direct>0 && state().reflected===0)) console.log("Direct view",state());
   assert(state().direct>0 && state().reflected===0);
   mark("14-direct-drone",35);
-  press("A",(s)=>s.mirrorDrone===1,18);
+  press(polished?"B":"A",(s)=>s.mirrorDrone===1,18);
   checkGoals(7);
   mark("15-direct-hit",32);
   capture=false;
@@ -279,13 +279,13 @@ async function run() {
   profile("Lift at the upper dock");
   capture=true;
   mark("16-lift-top",32);
-  press("A",()=>mem[0x11]===1,18);
+  press(polished?"B":"A",()=>mem[0x11]===1,18);
   assert.equal(state().liftDrone,0);
-  press("SELECT",(s)=>s.liftTarget===0);
+  press(polished?"A":"SELECT",(s)=>s.liftTarget===0);
   until((s)=>s.aim===1);
   assert(state().floor>0 && state().floor<40);
   mark("17-lift-firing-slot");
-  press("A",(s)=>s.liftDrone===1,12);
+  press(polished?"B":"A",(s)=>s.liftDrone===1,12);
   until((s)=>s.floor===0);
   tick(16);
   checkGoals(15);
@@ -295,7 +295,7 @@ async function run() {
   profile("Window shutter");
   capture=true;
   mark("19-open-shutter",25);
-  press("B",(s)=>s.shutter<9);
+  press(polished?"A":"B",(s)=>s.shutter<9);
   until((s)=>s.shutter===3);
   tick(20);
   checkGoals(31);
@@ -327,9 +327,9 @@ async function run() {
     hold("LEFT",1);
     tick(30);
     assert.equal(state().heading,heading-1,"One-frame turn must step exactly once");
-    withButtons(["START","B"],()=>tick(1));
+    hold("SELECT",1);
     tick(30);
-    assert.equal(state().chapter,0,"One-frame chord must wrap to the spillway");
+    assert.equal(state().chapter,0,"One-frame Select press must wrap to the spillway");
     checkGoals(63);
     assert(Object.values(foley).every(count=>count>0),JSON.stringify(foley));
   }
@@ -365,8 +365,16 @@ async function run() {
     press("A",()=>mem[0xcb]===2,25);
     assert.equal(mem[0xd6],1);
     assert.equal(state().chapter,1);
+    hold("A",1);
+    tick(30);
+    assert.equal(state().shutter,9,"Use away from machinery must do nothing");
+    assert.equal(state().gateTarget,0);
+    assert.equal(state().liftTarget,5);
+    hold("SELECT",1);
+    tick(30);
+    assert.equal(state().chapter,1,"Select must leave Run in place");
     move(s=>s.y>=88);
-    press("B",s=>s.gateTarget===12);
+    press(polished?"A":"B",s=>s.gateTarget===12);
     until(s=>s.gate===12);
     move(s=>s.y>=118);
     checkGoals(2);
@@ -389,13 +397,13 @@ async function run() {
     assert(state().reflected>0 && state().direct===0);
     move(s=>s.y>=116);
     rotate("RIGHT",31);
-    press("A",s=>s.mirrorDrone===1,18);
+    press("B",s=>s.mirrorDrone===1,18);
     checkGoals(7);
     rotate("RIGHT",48);
     move(s=>s.y<=91);
     rotate("LEFT",32);
     move(s=>s.x<=118);
-    press("B",s=>s.shutter===3,20);
+    press(polished?"A":"B",s=>s.shutter===3,20);
     checkGoals(23);
     rotate("RIGHT",0);
     move(s=>s.x>=145);
@@ -405,12 +413,13 @@ async function run() {
     move(s=>s.x<=55);
     rotate("LEFT",16);
     move(s=>s.y>=69);
-    press("SELECT",s=>s.liftTarget===0);
+    press("A",s=>s.liftTarget===0);
     until(s=>s.aim===1);
-    press("A",s=>s.liftDrone===1,12);
+    press("B",s=>s.liftDrone===1,12);
+    assert.equal(state().liftTarget,0,"Firing must not reverse the lift");
     until(s=>s.floor===0);
     checkGoals(31);
-    press("SELECT",s=>s.liftTarget===5);
+    press("A",s=>s.liftTarget===5);
     until(s=>s.floor===40);
     rotate("RIGHT",48);
     move(s=>s.y<=25);

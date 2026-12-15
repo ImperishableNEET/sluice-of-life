@@ -24,14 +24,13 @@ Open the browser player or load the ROM in an NTSC NES emulator with MMC3 suppor
 
 | Action | Keyboard | Touch | NES pad |
 | --- | --- | --- | --- |
-| Choose Run at the title screen | X | Fire | A |
+| Choose Run at the title screen | Z | Use | A |
 | Choose Practice at the title screen | Enter | Start | Start |
 | Move and turn | Arrow keys | D-pad | D-pad |
-| Fire | X | Fire | A |
-| Toggle gate or shutter | Z | Gate / shutter | B |
-| Toggle lift | Shift | Lift | Select |
+| Fire | X | Fire | B |
+| Use nearby gate, shutter, or lift | Z | Use | A |
 | Restart Run or retry a Practice checkpoint | Enter | Start | Start |
-| Next checkpoint in Practice | N | Next | Start + B |
+| Next checkpoint in Practice | N | Next | Select |
 
 The browser also supports gamepads.
 
