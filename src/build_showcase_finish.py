@@ -352,6 +352,87 @@ other_labels:
             tiles[:end]=[192+t for t in tiles[:end]]
         source+="\n"+table(f"card_line_{i}",tiles+[255])
     constants.update(prompt_row=len(CARD)-1,card_count=len(CARD),deck_distance=distance)
+    # The mirror target has a face painted into its existing ray silhouette.
+    # These landmarks affect colour only, leaving the hit interval intact.
+    source=source.replace("  JSR @project\n  CMP $2A\n  BCS @drone_top",
+                          "  JSR @project\n  STA $E0\n  CMP $2A\n  BCS @drone_top",1)
+    source=source.replace("  STA $33\n  INC $34", """  STA $33
+  LDA $6F
+  CMP #2
+  BNE @sample_ready
+  LDA $21
+  STA $E1
+  LDA #33
+  JSR @project
+  STA $E2
+  LDA #22
+  JSR @project
+  STA $E3
+  LDA #26
+  JSR @project
+  STA $E4
+sample_ready:
+  INC $34""",1)
+    source=source.replace("draw_drone_ink:\n  LDY $32\ndrone_loop:",
+                          "draw_drone_ink:\n  LDY $32\n  LDA $6F\n  CMP #2\n  BNE @drone_loop\n  JMP @paint_face\ndrone_loop:",1)
+    source=source.replace("  BNE @drone_loop\n  LDA $64",
+                          "  BNE @drone_loop\nface_done:\n  LDA $64",1)
+    source+="""
+paint_face:
+  LDA $E1
+  CMP #119
+  BCC @face_jacket
+  CMP #125
+  BCS @face_jacket
+face_row:
+  CPY $E0
+  BEQ @face_hair
+  CPY $E3
+  BCS @face_coat
+  CPY $E2
+  BNE @face_mouth
+  LDA $E1
+  CMP #121
+  BCC @face_hair
+  CMP #123
+  BCS @face_hair
+  BCC @face_cheek
+face_mouth:
+  CPY $E4
+  BNE @face_cheek
+  LDA $E1
+  CMP #121
+  BCC @face_cheek
+  CMP #123
+  BCC @face_hair
+face_cheek:
+  LDA #11
+  BNE @face_write
+face_hair:
+  LDA #9
+  BNE @face_write
+face_coat:
+  LDA #1
+  BNE @face_write
+face_jacket:
+  LDA #1
+  CPY $38
+  BNE @face_write
+  LDA #1
+face_write:
+  STA $0700,Y
+  INY
+  CPY $33
+  BEQ @face_end
+  LDA $E1
+  CMP #119
+  BCC @face_jacket
+  CMP #125
+  BCS @face_jacket
+  JMP @face_row
+face_end:
+  JMP @face_done
+"""
     source=colour_source(source)
     source=re.sub(r"#(\d+)",lambda m:f"#${int(m[1]):02X}",source)
     code,labels=assemble(source,constants)

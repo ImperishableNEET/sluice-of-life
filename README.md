@@ -16,7 +16,7 @@ The two bridge views share the same position and heading at different elevations
 | --- | --- |
 | ![The lower spillway route underneath the bridge](media/under-bridge.png) | ![Looking down into the spillway from the deck](media/bridge-deck.png) |
 | **Security mirror** | **Floodgate open** |
-| ![The drone reflected in the security mirror](media/security-mirror.png) | ![The open floodgate and the passage beyond](media/floodgate-open.png) |
+| ![A figure with a human face reflected in the security mirror](media/security-mirror.png) | ![The open floodgate and the passage beyond](media/floodgate-open.png) |
 
 ## Play
 

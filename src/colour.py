@@ -140,7 +140,7 @@ shade_wall_distance:
 wall_position:
   LDY $2A
 """+source[end:]
-    source=source.replace("tinted:\n  .byte 1,0,1,3",table("tinted",[1,0,1,3]*8).strip())
+    source=source.replace("tinted:\n  .byte 1,0,1,3",table("tinted",[i if i in (9,11) else (1,0,1,3)[i&3] for i in range(32)]).strip())
     for label in ("wide_top","wide_bottom","odd_top","odd_bottom","even_top","even_bottom"):
         match=re.search(rf"(?m)^{label}:\n\.byte ([^\n]+)",source)
         assert match,label
