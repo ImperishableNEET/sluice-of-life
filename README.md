@@ -18,9 +18,9 @@ The screenshots below show the same position and heading in the spillway and on 
 
 ## Play
 
-[Open the browser player](https://imperishableneet.github.io/sluice-of-life/) and choose **Play Sluice of Life**. Press **Enter** to begin. Use the arrow keys to move and turn, **X** to fire, **Z** for the gate or shutter, and **Shift** for the lift. Press **N** to jump to the next checkpoint. On a phone, tap **Start**, then use the D-pad with **Fire**, **Gate / shutter**, or **Lift**. Tap **Next** to change checkpoints. Gamepads are also supported.
+[Open the browser player](https://imperishableneet.github.io/sluice-of-life/) and choose **Play Sluice of Life**. Press **X** or tap **Fire** to start the hydraulic run. Press **Enter** or tap **Start** for checkpoint practice. Use the arrow keys to move and turn, **X** to fire, **Z** for the gate or shutter, and **Shift** for the lift. Press **N** to jump to the next checkpoint. On a phone, tap **Start**, then use the D-pad with **Fire**, **Gate / shutter**, or **Lift**. Tap **Next** to change checkpoints. Gamepads are also supported.
 
-For local play, open the ROM in an NES emulator that supports MMC3. Press **A** or **Start** at the controls screen. The demo was tested in JSNES 3.1.0. Physical NES testing is pending.
+For local play, open the ROM in an NES emulator that supports MMC3. Press **A** for the hydraulic run or **Start** for checkpoint practice. The demo was tested in JSNES 3.1.0. Physical NES testing is pending.
 
 | NES control | Action |
 | --- | --- |
@@ -34,7 +34,9 @@ For local play, open the ROM in an NES emulator that supports MMC3. Press **A** 
 
 ## Light all six lamps
 
-Each checkpoint has one task. The orange lamp marks your current checkpoint. Cleared lamps stay lit through retries and checkpoint changes until you power off or reload the ROM.
+In the hydraulic run, cross the open floodgate, climb onto the bridge deck, clear the mirror drone, close the shutter to power the lift, clear the lift drone, then descend the stairs and pass through the opening exit gate. The spillway drains after the gate crossing. Start restarts the run.
+
+In practice, each checkpoint has one task. The orange lamp marks your current checkpoint. Cleared lamps stay lit through retries and checkpoint changes until you power off or reload the ROM.
 
 1. Pass under the bridge, open the gate, and loop around to reach the deck.
 2. Swing the floodgate open and walk through.

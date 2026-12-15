@@ -52,7 +52,7 @@ async function run() {
   });
   nes.loadROM(rom);
   const cpu=nes.cpu;
-  const mem=cpu.mem;
+  let mem=cpu.mem;
   const state=()=>({
     chapter:mem[0xa8], x:mem[0], y:mem[1], heading:mem[2], floor:mem[3],
     aim:mem[0x10], lift:mem[0x1b], liftTarget:mem[0x48], liftDrone:mem[0x0f],
@@ -357,6 +357,75 @@ async function run() {
     for (let i=0;i<500;i++) title.frame();
     assert.equal(logos.size,120);
     assert.equal(prompts.size,2);
+  }
+  if (polished) {
+    nes.loadROM(rom);
+    mem=nes.cpu.mem;
+    tick(25);
+    press("A",()=>mem[0xcb]===2,25);
+    assert.equal(mem[0xd6],1);
+    assert.equal(state().chapter,1);
+    move(s=>s.y>=88);
+    press("B",s=>s.gateTarget===12);
+    until(s=>s.gate===12);
+    move(s=>s.y>=118);
+    checkGoals(2);
+    rotate("LEFT",0);
+    move(s=>s.x>=211);
+    rotate("LEFT",48);
+    move(s=>s.y<=73);
+    rotate("LEFT",32);
+    move(s=>s.x<=181);
+    checkGoals(3);
+    assert.equal(state().chapter,2);
+    assert.equal(state().gate,12);
+    move(s=>s.x<=124);
+    rotate("RIGHT",48);
+    move(s=>s.y<=37);
+    rotate("RIGHT",0);
+    move(s=>s.x>=145);
+    rotate("RIGHT",16);
+    move(s=>s.y>=100);
+    assert(state().reflected>0 && state().direct===0);
+    move(s=>s.y>=116);
+    rotate("RIGHT",31);
+    press("A",s=>s.mirrorDrone===1,18);
+    checkGoals(7);
+    rotate("RIGHT",48);
+    move(s=>s.y<=91);
+    rotate("LEFT",32);
+    move(s=>s.x<=118);
+    press("B",s=>s.shutter===3,20);
+    checkGoals(23);
+    rotate("RIGHT",0);
+    move(s=>s.x>=145);
+    rotate("LEFT",48);
+    move(s=>s.y<=25);
+    rotate("LEFT",32);
+    move(s=>s.x<=55);
+    rotate("LEFT",16);
+    move(s=>s.y>=69);
+    press("SELECT",s=>s.liftTarget===0);
+    until(s=>s.aim===1);
+    press("A",s=>s.liftDrone===1,12);
+    until(s=>s.floor===0);
+    checkGoals(31);
+    press("SELECT",s=>s.liftTarget===5);
+    until(s=>s.floor===40);
+    rotate("RIGHT",48);
+    move(s=>s.y<=25);
+    rotate("RIGHT",0);
+    move(s=>s.x>=142);
+    rotate("RIGHT",16);
+    move(s=>s.y>=100);
+    checkGoals(63);
+    assert(mem[0xd9]>0,"Exit should still be moving when the last lamp lights");
+    until(()=>mem[0xd9]===0);
+    move(s=>s.y>=121);
+    assert(mem[0xd8]>0,"The spillway should drain after the gate opens");
+    press("START",s=>s.y===28,20);
+    checkGoals(0);
+    assert.equal(state().chapter,1);
   }
   fs.closeSync(videos);
   const pcm=Buffer.alloc(audio.length*2);

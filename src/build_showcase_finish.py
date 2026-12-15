@@ -16,7 +16,7 @@ CONTROLS=(
     ("B","GATE OR SHUTTER"),
     ("SELECT","USE LIFT"),
     ("START","RETRY"),
-    ("START + B","NEXT CHECKPOINT"),
+    ("START + B","NEXT IN PRACTICE"),
 )
 CARD=(
     *((row, " " * 28) for row in (3, 4, 5)),
@@ -24,7 +24,7 @@ CARD=(
     *((10+2*i, f"{key:>9}  {action:<15}") for i,(key,action) in enumerate(CONTROLS)),
     (26,"IMPERISHABLE_NEET, 2026"),
     # The prompt is last so the blink loop can reuse its string pointer.
-    (23,"PRESS A OR START"),
+    (23,"A RUN   START PRACTICE"),
 )
 
 def logo_tiles(frame):
@@ -183,11 +183,81 @@ footer:
   CPX #64
   BNE @footer
 """+source[end:]
+    source=source.replace("  LDX $A8\n  LDA @chapter_x,X", """  LDX $A8
+  LDA $D6
+  BEQ @spawn_checkpoint
+  LDX #0
+spawn_checkpoint:
+  LDA @chapter_x,X""",1)
+    source=source.replace("  BEQ @actions\n  LDA $0E\n  AND #64", """  BEQ @actions
+  LDA $D6
+  BEQ @practice_start
+  LDA #0
+  STA $D1
+  STA $D7
+  STA $D8
+  LDA #48
+  STA $D9
+  LDA #1
+  STA $A8
+  JMP @restart
+practice_start:
+  LDA $0E
+  AND #64""",1)
+    source=source.replace("lift_action:\n  LDA $38", """lift_action:
+  LDA $D6
+  BEQ @powered_lift
+  LDA $D1
+  AND #16
+  BEQ @lift_tick
+powered_lift:
+  LDA $38""",1)
+    source=source.replace("  CMP #194\n  BCS @spillway_rail\n  AND #7", """  CMP #194
+  BCS @spillway_rail
+  LDA $D6
+  BEQ @still_water
+  LDA #104
+  SEC
+  SBC $D8
+  CMP $21
+  BCS @moving_water
+  JMP @checker
+moving_water:
+  LDA $21
+  SEC
+  SBC $D7
+  EOR $20
+  JMP @water_pattern
+still_water:
+  LDA $20
+water_pattern:
+  AND #7""",1)
+    source=source.replace("east:\n  CPY #128", """east:
+  LDX $D6
+  BEQ @east_terrain
+  LDX $A8
+  CPX #5
+  BNE @east_terrain
+  CPY #136
+  BCC @east_terrain
+  CPY #153
+  BCS @east_terrain
+  CMP #116
+  BCC @east_terrain
+  CMP #120
+  BCS @east_terrain
+  LDX $D9
+  BEQ @east_terrain
+  TXA
+  LDX #$4B
+  RTS
+east_terrain:
+  CPY #128""",1)
     source+="\n"+(ROOT/"mission.asm").read_text()
     _,glyphs=graphics()
     hints={"bridge":"TO DECK","ramp":"UP RAMP","open":"B  OPEN","pass":"GO THRU",
            "corner":"ROUND IT","fire":"A  FIRE","lift":"TO LIFT","select":"SELECT","slot":"AIM SLOT",
-           "close":"B  CLOSE","stairs":"GO DOWN","clear":"CLEARED","finish":"ALL DONE"}
+           "close":"B  CLOSE","stairs":"GO DOWN","clear":"CLEARED","finish":"ALL DONE","exit":"TO EXIT"}
     for i,(key,text) in enumerate(hints.items()):
         assert len(text)<=8
         constants["hint_"+key]=8*i

@@ -104,6 +104,15 @@ poll_title:
   LDA $0E
   AND #$90
   BEQ @controls_input_frame
+  ; A starts the connected run. Start opens checkpoint practice.
+  AND #$10
+  BNE @title_practice
+  LDA #1
+  STA $D6
+  STA $A8
+  LDA #48
+  STA $D9
+title_practice:
   LDA $0E
   STA $14
   LDA #0

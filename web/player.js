@@ -30,15 +30,27 @@ const hints = [
   "Stairs · Walk forward down the steps. Turn around to climb back up."
 ];
 
+const runHints = [
+  "Bridge · Loop around the east ramp, then cross onto the deck.",
+  "Floodgate · Follow the spillway down, open the gate and pass through.",
+  "Mirror · Leave the deck by the west ramp. Approach the mirror from the north.",
+  "Lift · Return north via the stairs, head west and board the lift. Fire on the way down.",
+  "Shutter · Head north from the drone, then west to the window. Close it to power the lift.",
+  "Stairs · Ride the lift back up, head north, then go east to the stairs and descend."
+];
+
 function showCheckpoint() {
   if (!running) return;
   const mem = player.nes.cpu.mem;
   const complete = mem[0xd1];
+  const run = mem[0xd6];
+  const next = document.querySelector('[data-button="START B"]');
+  next.disabled = Boolean(run);
   const message = mem[0xcb] === 2
-    ? complete === 63 ? "All six goals complete. Explore freely or reload to play again."
+    ? complete === 63 ? (run && mem[1] < 120 ? "All six lamps are lit. Walk through the opening at the foot of the stairs." : "All six goals complete.")
     : complete & (1 << mem[0xa8]) ? "Goal complete! Tap Next or press N to change checkpoints."
-    : hints[mem[0xa8]] || "Playing."
-    : "Tap Start or Fire, or press Enter to begin.";
+    : (run ? runHints : hints)[mem[0xa8]] || "Playing."
+    : "Press X or tap Fire for the run. Enter or Start opens practice.";
   if (status.textContent !== message) status.textContent = message;
 }
 setInterval(showCheckpoint, 150);
@@ -160,6 +172,7 @@ document.addEventListener("keydown", (event) => {
   if (!running || !Object.hasOwn(keys, event.code) || event.ctrlKey ||
       event.altKey || event.metaKey || event.target.closest?.("a, button")) return;
   event.preventDefault();
+  if (event.code === "KeyN" && player.nes.cpu.mem[0xd6]) return;
   hold(event.code, buttonsFor(keys[event.code]));
 });
 document.addEventListener("keyup", (event) => endTap(event.code));

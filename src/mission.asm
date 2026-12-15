@@ -44,6 +44,17 @@ consume_pad:
 mission:
   LDA #0
   STA $D3
+  LDA $D6
+  BEQ @mission_checkpoint
+  INC $D7
+  LDA $D1
+  AND #2
+  BEQ @mission_checkpoint
+  LDA $D8
+  CMP #64
+  BCS @mission_checkpoint
+  INC $D8
+mission_checkpoint:
   LDX $A8
   LDA @bits,X
   AND $D1
@@ -170,12 +181,42 @@ award:
   ORA $D1
   STA $D1
   STA $D3
+  LDA $D6
+  BEQ @done_hint
+  LDA $D1
+  CMP #63
+  BEQ @done_hint
+  LDA @next_objective,X
+  STA $A8
+  LDY #@hint_clear
+  JMP @hint_ready
+next_objective:
+  .byte 2,0,4,5,3,5
 done_hint:
   LDY #@hint_clear
   LDA $D1
   CMP #63
   BNE @hint_ready
   LDY #@hint_finish
+  LDA $D6
+  BEQ @hint_ready
+  LDA $D9
+  BEQ @exit_open
+  DEC $D9
+  DEC $D9
+  LDY #@hint_exit
+  BNE @hint_ready
+exit_open:
+  LDA $00
+  CMP #136
+  BCC @exit_hint
+  CMP #153
+  BCS @exit_hint
+  LDA $01
+  CMP #120
+  BCS @hint_ready
+exit_hint:
+  LDY #@hint_exit
   BNE @hint_ready
 
 ; The upper rail is six lamps. Orange marks the current checkpoint.
