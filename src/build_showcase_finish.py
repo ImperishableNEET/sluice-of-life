@@ -352,16 +352,25 @@ other_labels:
             tiles[:end]=[192+t for t in tiles[:end]]
         source+="\n"+table(f"card_line_{i}",tiles+[255])
     constants.update(prompt_row=len(CARD)-1,card_count=len(CARD),deck_distance=distance)
-    # The mirror target has a face painted into its existing ray silhouette.
+    # Paint both faces into their existing ray silhouettes.
     # These landmarks affect colour only, leaving the hit interval intact.
     source=source.replace("  JSR @project\n  CMP $2A\n  BCS @drone_top",
                           "  JSR @project\n  STA $E0\n  CMP $2A\n  BCS @drone_top",1)
     source=source.replace("  STA $33\n  INC $34", """  STA $33
   LDA $6F
   CMP #2
-  BNE @sample_ready
+  BEQ @face_mirror_axis
+  LDA $20
+  CLC
+  ADC #63
+  BNE @face_store_axis
+face_mirror_axis:
   LDA $21
+face_store_axis:
   STA $E1
+  LDA $6F
+  CMP #1
+  BEQ @lift_landmarks
   LDA #33
   JSR @project
   STA $E2
@@ -371,12 +380,26 @@ other_labels:
   LDA #26
   JSR @project
   STA $E4
-sample_ready:
+  JMP @landmarks_ready
+lift_landmarks:
+  LDA #43
+  JSR @project
+  STA $E2
+  LDA #32
+  JSR @project
+  STA $E3
+  LDA #37
+  JSR @project
+  STA $E4
+landmarks_ready:
   INC $34""",1)
-    source=source.replace("draw_drone_ink:\n  LDY $32\ndrone_loop:",
-                          "draw_drone_ink:\n  LDY $32\n  LDA $6F\n  CMP #2\n  BNE @drone_loop\n  JMP @paint_face\ndrone_loop:",1)
-    source=source.replace("  BNE @drone_loop\n  LDA $64",
-                          "  BNE @drone_loop\nface_done:\n  LDA $64",1)
+    ink_start=source.index("draw_drone_ink:\n")
+    ink_end=source.index("  LDA $64\n",ink_start)
+    source=source[:ink_start]+"""draw_drone_ink:
+  LDY $32
+  JMP @paint_face
+face_done:
+"""+source[ink_end:]
     source+="""
 paint_face:
   LDA $E1
@@ -386,7 +409,12 @@ paint_face:
   BCS @face_jacket
 face_row:
   CPY $E0
+  BNE @face_lower
+  LDA $6F
+  CMP #2
   BEQ @face_hair
+  BNE @face_cheek
+face_lower:
   CPY $E3
   BCS @face_coat
   CPY $E2
@@ -406,9 +434,18 @@ face_mouth:
   CMP #123
   BCC @face_hair
 face_cheek:
+  LDA $6F
+  CMP #1
+  BEQ @lift_cheek
   LDA #11
   BNE @face_write
+lift_cheek:
+  LDA #2
+  BNE @face_write
 face_hair:
+  LDA $6F
+  CMP #1
+  BEQ @face_coat
   LDA #9
   BNE @face_write
 face_coat:

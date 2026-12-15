@@ -11,7 +11,7 @@ h1 span { color: var(--accent); }
 .cabinet { position: relative; border: 1px solid var(--line); box-shadow: 0 12px 35px #0006; }
 #screen { width: 100%; aspect-ratio: 16 / 15; background: #000; }
 #screen canvas { display: block; margin: auto; }
-.cover { position: absolute; inset: 0; display: grid; place-items: center; background: #080d17bb url("../media/bridge-deck.png?v=d1378f3dc397") center / cover; background-blend-mode: multiply; image-rendering: pixelated; }
+.cover { position: absolute; inset: 0; display: grid; place-items: center; background: #080d17bb url("../media/bridge-deck.png?v=e33329c2a0e9") center / cover; background-blend-mode: multiply; image-rendering: pixelated; }
 .cover[hidden] { display: none; }
 button { background: #17273a; border: 1px solid #44617a; color: var(--fg); border-radius: 4px; padding: .55rem .75rem; font: inherit; cursor: pointer; }
 button:disabled { opacity: .65; cursor: default; }

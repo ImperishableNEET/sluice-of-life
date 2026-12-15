@@ -18,6 +18,8 @@ The two bridge views share the same position and heading at different elevations
 | **Security mirror** | **Floodgate open** |
 | ![A figure with a human face reflected in the security mirror](media/security-mirror.png) | ![The open floodgate and the passage beyond](media/floodgate-open.png) |
 
+[Lift firing slot](media/lift-firing-slot.png)
+
 ## Play
 
 Open the browser player or load the ROM in an NTSC NES emulator with MMC3 support. Tested in Mesen 2.1.1 and JSNES 3.1.0. Physical NES testing is pending.
