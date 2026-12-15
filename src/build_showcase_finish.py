@@ -27,7 +27,7 @@ CARD=(
     (23,"PRESS A OR START"),
 )
 
-def logo_tiles():
+def logo_tiles(frame):
     """Draw a slanted, two-tone display face in 28 by 3 background tiles."""
     letters = {
         "S": (15, 16, 16, 14, 1, 1, 30),
@@ -51,8 +51,27 @@ def logo_tiles():
                     left = x + col * 3 + (20 - y) // 5
                     face[y, left:left+4] = 3 if y < 11 else 2
         x += 17
+    # A four-second tide with two travelling waves and a specular sweep.
+    # R3 and R4 swap only the logo. Text sits in the two fixed banks.
+    y, x = np.indices(face.shape)
+    phase = frame * (2*np.pi/120)
+    water = (12 + 5*np.cos(phase) + 1.6*np.sin(x*.083 - phase*3)
+             + .7*np.sin(x*.18 - phase*5))
+    ink = face != 0
+    depth = y - water
+    face[ink] = np.where(depth[ink] >= 0, 2, 3)
+    face[ink & (depth >= 0) & (depth < 1)] = 1
+    face[ink & (depth >= 1) & (depth < 2)] = 3
+    sweep = x + y*.5 - (frame-26)*4
+    face[ink & (sweep > 3) & (sweep <= 6)] = 2
+    face[ink & (abs(sweep) <= 3)] = 3
     shadow = np.roll(face, (2, 1), axis=(0, 1))
     face[(face == 0) & (shadow != 0)] = 1
+    for cx,cy in [(16,3),(90,6),(133,3),(184,6),(218,3)]:
+        radius = 3 - abs(frame - round((cx+cy*.5)/4+26))
+        if radius > 0:
+            face[cy-radius:cy+radius+1,cx]=3
+            face[cy,cx-radius:cx+radius+1]=3
     return b"".join(tile_bytes(face[y:y+8, x:x+8])
                     for y in range(0, 24, 8) for x in range(0, 224, 8))
 
@@ -111,6 +130,16 @@ flood_note:
   JSR @foley
 nmi_exit:""",1)
     source+="\n"+(ROOT/"showcase_finish.asm").read_text()
+    # Clock the title without running the room upload or gameplay input.
+    source=source.replace("nmi:\n  PHA", """nmi:
+  PHA
+  LDA $CB
+  CMP #1
+  BNE @room_interrupt
+  INC $0D
+  PLA
+  RTI
+room_interrupt:""",1)
     # Capture taps between renderer ticks. The title still polls directly.
     source=source.replace("nmi_exit:\n  PLA", "nmi_exit:\n  JSR @sample_pad\n  PLA",1)
     source=source.replace("  STA $14\n  LDA #0\n  STA $2001", "  STA $CC\n  LDA #0\n  STA $2001",1)
@@ -222,21 +251,24 @@ other_labels:
         start=4096+index*16
         assert not any(title_chr[start:start+16])
         title_chr[start:start+16]=bytes(rows)*2
-    logo=logo_tiles()
+    logo=logo_tiles(0)
     base=4096+64*16
     assert not any(title_chr[base:base+len(logo)])
     title_chr[base:base+len(logo)]=logo
     # Duplicate only the lettering, leaving the sprite font untouched.
     for i in range(len(glyphs)):
-        dst=4096+(160+i)*16
+        dst=4096+(192+i)*16
         assert not any(title_chr[dst:dst+16])
         title_chr[dst+8:dst+16]=title_chr[4096+i*16:4096+i*16+8]
-    chr=bytes(title_chr)
+    # 120 pairs of 1 KiB MMC3 banks, padded to a 256 KiB CHR chip.
+    for frame in range(120):
+        title_chr.extend(logo_tiles(frame).ljust(2048,b"\0"))
+    chr=bytes(title_chr).ljust(256*1024,b"\0")
     for i,(row,text) in enumerate(CARD):
         tiles=list(range(64+i*28,64+(i+1)*28)) if i<3 else [card_glyphs[c] for c in text]
         if 10 <= row <= 20 or row == 23:
             end=9 if row != 23 else len(text)
-            tiles[:end]=[160+t for t in tiles[:end]]
+            tiles[:end]=[192+t for t in tiles[:end]]
         source+="\n"+table(f"card_line_{i}",tiles+[255])
     constants.update(prompt_row=len(CARD)-1,card_count=len(CARD),deck_distance=distance)
     source=re.sub(r"#(\d+)",lambda m:f"#${int(m[1]):02X}",source)
@@ -245,7 +277,7 @@ other_labels:
     vectors=b"".join(labels[k].to_bytes(2,"little") for k in ("nmi","reset","irq"))
     data=projection_pages()+direction_banks()+direction_banks(tuple(range(4,256,8)),128)
     prg=data.ljust(6*BANK,b"\xff")+code.ljust(0x3ffa,b"\xff")+vectors
-    header=b"NES\x1a"+bytes((4,1,0x41,0))+bytes(8)
+    header=b"NES\x1a"+bytes((4,32,0x41,0))+bytes(8)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(header+prg+chr)
     print(output.name, len(code), "code bytes;",distance,"bridge steps")

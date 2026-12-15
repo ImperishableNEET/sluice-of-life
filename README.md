@@ -45,13 +45,19 @@ Each checkpoint has one task. The orange lamp marks your current checkpoint. Cle
 
 ![All six lamps lit](media/all-done.png)
 
+## Animated title
+
+![Sluice of Life animated NES title screen](media/title.gif)
+
+The waterline and glint use 120 frames of tile graphics. The MMC3 switches two 1 KiB graphics banks every other video frame, leaving the controls and credit in place. The cartridge uses 64 KiB PRG ROM and 256 KiB CHR ROM.
+
 ## Renderer
 
 The engine ray-marches a BSP-classified room with fixed-point arithmetic. Height varies across the spillway plane, and the bridge clips an interval out of each affected view column so the renderer can show space on either side of it. The 45-degree mirror reflects a ray's position and direction and continues tracing into the same room.
 
 The showcase switches between **32 and 48 rays** while holding the horizontal field of view at about **77 degrees**. It favors 32 rays throughout the bridge area and uses recent rendering time to adjust quality elsewhere. The APU supplies the lift motor and dock chime, floodgate ratchet and latch, and shutter pitch sweeps.
 
-The final build averaged **10.1 fresh views per second** across eight matched camera poses in JSNES. Shortening the bridge deck's draw range from 13.4 to 8.6 world units raised the along-deck test from **7.1 to 7.4 fresh views per second**. The included MP4 shows the actual ROM output and audio.
+The final build averaged **10.05 fresh views per second** across eight matched camera poses in JSNES. Shortening the bridge deck's draw range from 13.4 to 8.6 world units raised the along-deck test from **7.1 to 7.5 fresh views per second**. The included MP4 shows the actual ROM output and audio.
 
 ## Build from source
 

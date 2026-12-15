@@ -44,9 +44,27 @@ controls_vblank:
   STA $CB
   LDA #0
   STA $D4
+  STA $D5
+  STA $0D
+  LDA #$90
+  STA $2000
 controls_input_frame:
+  LDA $0D
+  BEQ @controls_input_frame
+  DEC $0D
   BIT $2002
-  BPL @controls_input_frame
+  ; Two vblanks per logo frame. R3/R4 cover tiles 64..191 only.
+  INC $D5
+  LDA $D5
+  CMP #240
+  BCC @phase_ready
+  LDA #0
+  STA $D5
+phase_ready:
+  AND #$FE
+  CLC
+  ADC #8
+  JSR @logo_banks
   ; Toggle only the final prompt every 32 vblanks. Restore scrolling
   ; after addressing the nametable, before rendering resumes.
   INC $D4
@@ -76,7 +94,7 @@ write_letter:
   INY
   BNE @blink_letter
 blink_done:
-  LDA #$10
+  LDA #$90
   STA $2000
   LDA #0
   STA $2005
@@ -90,6 +108,9 @@ poll_title:
   STA $14
   LDA #0
   STA $2001
+  STA $2000
+  LDA #5
+  JSR @logo_banks
   LDA #$3F
   STA $2006
   LDA #2
@@ -309,4 +330,15 @@ shutter_foley:
   STA $4006
   LDA #$18
   STA $4007
+  RTS
+
+logo_banks:
+  LDX #3
+  STX $8000
+  STA $8001
+  INX
+  STX $8000
+  CLC
+  ADC #1
+  STA $8001
   RTS

@@ -333,6 +333,31 @@ async function run() {
     checkGoals(63);
     assert(Object.values(foley).every(count=>count>0),JSON.stringify(foley));
   }
+  if (polished) {
+    // Boot separately so title timing checks cannot change the benchmark poses.
+    const logos = new Set();
+    const prompts = new Set();
+    const loop = [];
+    let fixed;
+    let titleFrames = 0;
+    const title = new NES({emulateSound:false, onFrame(buf) {
+      if (titleFrames++ < 20) return;
+      const pixels = Buffer.from(buf.buffer,buf.byteOffset,buf.byteLength);
+      const rows = (a,b) => pixels.subarray(a*1024,b*1024);
+      const logo = rows(24,48).toString("base64");
+      logos.add(logo);
+      prompts.add(rows(184,192).toString("base64"));
+      const text = Buffer.concat([rows(48,184),rows(192,240)]);
+      if (!fixed) fixed=text;
+      assert(text.equals(fixed),"Title animation disturbed the instructions");
+      if (loop.length >= 240) assert.equal(logo,loop[loop.length-240],"Logo loop drifted");
+      loop.push(logo);
+    }});
+    title.loadROM(rom);
+    for (let i=0;i<500;i++) title.frame();
+    assert.equal(logos.size,120);
+    assert.equal(prompts.size,2);
+  }
   fs.closeSync(videos);
   const pcm=Buffer.alloc(audio.length*2);
   audio.forEach((value,i)=>pcm.writeInt16LE(value,i*2));
