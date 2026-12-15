@@ -83,6 +83,10 @@ quality_unlock:
   LDA #0
   STA $B9
 quality_try:
+  ; More than eight samples per 32-ray column predicts a costly high
+  ; pass even when the last low pass landed on a lucky vblank boundary.
+  LDA $B0
+  BNE @clear_streak
   LDA $B7
   CMP #7
   BCS @clear_streak
@@ -114,4 +118,20 @@ draw_adaptive_glyph:
   RTS
 glyph32:
   LDA @adaptive_title32,Y
+  RTS
+
+; Project one shared ceiling row for each depth using this frame's
+; eye height and pitch. The page number is also the cache index.
+cache_ceiling:
+  LDA #0
+  STA $28
+  LDX #$80
+cache_depth:
+  STX $29
+  LDA #120
+  JSR @project
+  STA $06C0,X
+  INX
+  CPX #$9C
+  BNE @cache_depth
   RTS

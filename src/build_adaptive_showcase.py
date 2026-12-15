@@ -7,6 +7,30 @@ from build_middle_showcase import BANK, direction_banks, middle_source
 from build_boundary import pack_code
 from build_showcase import ROOT, replace_block
 
+def stripe_uploads():
+    """Upload 192, 192, then 128 tiles using page-aligned, 64-byte copies.
+
+    A 192-byte stripe costs 1920 cycles plus dispatch, three calls and
+    scroll restore. The short stripe reserves vblank time for OAM DMA.
+    Each Y wrap coincides with a jump to the next source page.
+    """
+    code=[]
+    for buffer in (2,4):
+        code.extend((f"upload_{buffer}:", "  LDA $40", "  CMP #3",
+                     f"  BEQ @first_{buffer}", "  CMP #2", f"  BEQ @second_{buffer}",
+                     "  LDY #128", f"  JSR @copy_{buffer+1}", f"  JMP @copy_{buffer+1}",
+                     f"first_{buffer}:", "  LDY #0", f"  JSR @copy_{buffer}",
+                     f"  JSR @copy_{buffer}", f"  JMP @copy_{buffer}",
+                     f"second_{buffer}:", "  LDY #192", f"  JSR @copy_{buffer}",
+                     f"  JSR @copy_{buffer+1}", f"  JMP @copy_{buffer+1}"))
+    for page in range(2,6):
+        code.append(f"copy_{page}:")
+        for _ in range(64):
+            code.extend((f"  LDA ${page:02X}00,Y", "  STA $2007", "  INY"))
+        code.append("  RTS")
+    return "\n".join(code)
+
+
 def adaptive_source():
     source,chr,constants=middle_source()
     source=source.replace("restart:\n","restart:\n  LDA #0\n  STA $B4\n  STA $B5\n  STA $B8\n  STA $B9\n  STA $BD\n",1)
@@ -89,6 +113,60 @@ adaptive_hit:""",1)
         source+="\n"+table(name,(glyphs.index(ch) for ch in text))
     narrow=pack_code().split("pack_wide_2:",1)[0]
     source+="\n"+narrow+"\n"+table("wide_top",(0,5,10,15))+"\n"+table("wide_bottom",(0,80,160,240))
+    # The adaptive renderer uses $0700..$073F for two adjacent traces.
+    # Cache the common ceiling projection at each depth in $0740..$075B.
+    source=source.replace("pitch_done:\n", "pitch_done:\n  JSR @cache_ceiling\n", 1)
+    fast_path=(ROOT/"adaptive_trace.asm").read_text()
+    source=replace_block(source,"sector_project:","  CMP $2B\n  BCC @ceil_near",fast_path)
+    source=replace_block(source,"ray_step:","  LDA $22\n  CLC\n  ADC $25","ray_step:")
+    # Reconstruct the previous integer position only when testing a mirror.
+    source=source.replace("ray_mirror:\n  JMP @reflect","""ray_mirror:
+  LDA $22
+  SEC
+  SBC $25
+  LDA $20
+  SBC $24
+  STA $61
+  LDA $23
+  SEC
+  SBC $27
+  LDA $21
+  SBC $26
+  STA $62
+  JMP @reflect""",1)
+    # Saturate directly against the visible interval, which is inside 0..32.
+    source=replace_block(source,"ground:","floor_near:","""ground:
+  LDA $2C
+  SEC
+  SBC $50
+  TAY
+  LDA ($28),Y
+  SEC
+  SBC $3B
+  BCC @clip_floor
+  CMP $2A
+  BCS @floor_near
+clip_floor:
+  LDA $2A""")
+    source=source.replace("  BEQ @finish_pair", "  BNE @first_column\n  JMP @finish_pair", 1)
+    source=replace_block(source,"  LDX #31\nretain_column:","  INC $B2\n  RTS",
+                         "\n".join(f"  LDA ${0x700+i:04X}\n  STA ${0x720+i:04X}" for i in range(32))+"\n")
+    source=source.replace("  LDA #4\n  STA $40", "  LDA #3\n  STA $40", 1)
+    source=replace_block(source,"  LDY #0\nvram_stripe:","stripe_done:","""  LDA $42
+  CMP #2
+  BNE @upper_upload
+  JSR @upload_2
+  JMP @bump_vram
+upper_upload:
+  JSR @upload_4
+bump_vram:
+  LDA $43
+  CLC
+  ADC #192
+  STA $43
+  BCC @stripe_done
+  INC $44""")
+    source+="\n"+stripe_uploads()
     source+="\n"+(ROOT/"adaptive_quality.asm").read_text()
     return source,chr,constants
 

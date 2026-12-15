@@ -78,7 +78,7 @@ async function run() {
         ...state(), cycles:this.cycles-drawStart, points:mem[0xaf]|(mem[0xb0]<<8)
       });
     }
-    if (address===0x40 && value===4 && mem[0x40]===0) queued=timings.at(-1);
+    if (address===0x40 && value>0 && mem[0x40]===0) queued=timings.at(-1);
     if (address===0x46 && value!==mem[0x46] && queued) {
       queued.presentedAt=this.cycles;
       visibleColumns=queued.columns;

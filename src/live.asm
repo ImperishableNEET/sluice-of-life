@@ -483,6 +483,26 @@ bsp_edge:
   LDA #$FF
   RTS
 bsp_inside:
+  ; Above the firing slot and floodgate only the west approach cuts
+  ; across the three large floor regions. Drop into the same leaves.
+  CMP #82
+  BCS @bsp_south
+  CPY #91
+  BCS @bsp_north_east
+  JMP @west
+bsp_north_east:
+  CPY #160
+  BCC @bsp_north_center
+  JMP @spillway_sector
+bsp_north_center:
+  JMP @main_room
+bsp_south:
+  ; South of the bridge, the western floor is below the overlook.
+  ; Only the lift enclosure and its firing slot interrupt that floor.
+  CPY #91
+  BCS @east_basin
+  JMP @check_old_slot
+east_basin:
   CMP #103
   BCC @bsp_other
   CPY #154
@@ -918,13 +938,14 @@ check_drone:
   LDA $2A
   STA $3D
 drone_state:
+  LDA $20
+  CMP #114
+  BCS @next_point
   LDA $34
   BNE @next_point
   LDA $20
   CMP #105
   BCC @old_drone_test
-  CMP #114
-  BCS @next_point
   LDA $6C
   BNE @next_point
   LDA $21

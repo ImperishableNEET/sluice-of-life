@@ -82,6 +82,9 @@ def build(distance, output):
     source=source.replace("  LDA #$01\n  STA $4015","  LDA #$0F\n  STA $4015\n  LDA #0\n  STA $4001\n  STA $4005\n  STA $4008\n  STA $400C",1)
     source=source.replace("  JSR @adaptive_quality\n  LDA $0D","  JSR @adaptive_quality\n  JSR @bridge_range\n  LDA $0D",1)
     source=source.replace("  CMP #28\n  BCS @wall\n  JMP @ray_step","  CMP $C2\n  BCC @continue_ray\n  JMP @range_end\ncontinue_ray:\n  JMP @ray_step",1)
+    # The projection page already tracks depth. Compare it to the end page.
+    source=source.replace("  INC $31\n  LDA $31\n  CMP $C2", "  LDA $29\n  CMP $BE", 1)
+    source=source.replace("  JSR @bridge_range", "  JSR @bridge_range\n  LDA $C2\n  ORA #$80\n  STA $BE", 1)
     source=source.replace("  STA $52\n  STA $64","  STA $52\n  STA $C6\n  STA $64",1)
     source=source.replace("  STA $51\n  LDA #$FF","  STA $51\n  STA $C5\n  LDA #$FF",1)
     source=source.replace("  STA $30\n  LDA $2E","  STA $30\n  JSR @route_stripe\n  BCC @floor_route_checked\n  LDA #3\n  JMP @floor_fill\nfloor_route_checked:\n  LDA $2E",1)
