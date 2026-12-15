@@ -6,15 +6,15 @@ Sluice of Life is a first-person NES raycaster demo inspired by Doom and Build E
 
 **[Play in your browser](https://imperishableneet.github.io/sluice-of-life/)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 28-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
 
-[![The drone reflected in the security mirror](media/security-mirror.png)](media/mirror-first.mp4)
+[![Sluice of Life NES title screen](media/controls.png)](https://imperishableneet.github.io/sluice-of-life/)
 
-The screenshots below show the same position and heading in the spillway and on the bridge deck.
+The two bridge views share the same position and heading at different elevations.
 
 | Under the bridge | On the bridge |
 | --- | --- |
 | ![The lower spillway route underneath the bridge](media/under-bridge.png) | ![Looking down into the spillway from the deck](media/bridge-deck.png) |
-
-[Startup controls](media/controls.png) · [Floodgate shut](media/floodgate-closed.png) · [Floodgate open](media/floodgate-open.png)
+| **Security mirror** | **Floodgate open** |
+| ![The drone reflected in the security mirror](media/security-mirror.png) | ![The open floodgate and the passage beyond](media/floodgate-open.png) |
 
 ## Play
 
