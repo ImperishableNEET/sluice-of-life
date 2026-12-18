@@ -1,11 +1,18 @@
 // Experimental cartridge. A second 6502-compatible processor, separate
 // program SRAM, vector ROM, column DMA and banked background tile RAM.
 function installFX(nes,rom,width,ratio=6) {
+  const rows=rom[32788]===64?64:32, texture=rom[32789]===1;
+  const group=rows/16;
   const adaptive=width==="adaptive";
   if(adaptive) width=96;
   if (![32,48,64,96,128,192,256].includes(width)) throw Error("Unsupported width");
   const host=nes.cpu, mapper=nes.mmap;
   const cpu=Object.create(host), ram=new Uint8Array(65536);
+  if(texture){
+    ram.set(rom.subarray(8208,8208+0x4000),0x1000);
+    ram.set(rom.subarray(24592,24592+8192),0x6000);
+    ram.set(rom.subarray(32792,32792+8192),0xa000);
+  }
   ram.set(rom.subarray(16,8208),0x8000);
   ram.set(rom.subarray(49168,65552),0xc000);
   const entry=rom[32784]+256*rom[32785], end=rom[32786]+256*rom[32787];
@@ -31,12 +38,13 @@ function installFX(nes,rom,width,ratio=6) {
     ram[0x5606]=Math.round(width*7/16);
     ram[0x5607]=Math.round(width*9/16);
   }
-  const samples=new Uint8Array(32*(adaptive?128:width));
+  const samples=new Uint8Array(rows*(adaptive?128:width));
   // Timings are in host clocks. Reserve time for the mailbox, NMI and game.
   // Predict the next tier from ray cost, excluding fixed tile conversion.
   function govern(cost){
     const higher=width+32;
-    const predicted=2816+(cost-2816)*higher/width;
+    const base=512*(8*group+17)/ratio;
+    const predicted=base+(cost-base)*higher/width;
     if(cost>53000 && width>64){
       next=width-32;
       streak=0;
@@ -52,37 +60,38 @@ function installFX(nes,rom,width,ratio=6) {
       this.cycles++; // slower vector ROM
       return vectors[4*(ram[2]*width+ram[5])+a-0x5600];
     }
+    if(texture && ((a>=0x1000&&a<0x8000)||(a>=0xa000&&a<0xc000))) this.cycles++;
     return ram[a];
   };
   cpu.write=function(a,v){
     this.cycles++;
     if(a===0x5604){
-      samples.set(ram.subarray(0x700,0x720),32*ram[5]);
-      this.cycles+=32;
+      samples.set(ram.subarray(0x700,0x700+rows),rows*ram[5]);
+      this.cycles+=rows;
     } else ram[a]=v;
   };
   const Tile=nes.rom.vromTile[0][0].constructor;
   const banks=Array.from({length:3},()=>Array.from({length:512},()=>({tile:new Tile(),attrib:0})));
   let front=null,pending=null,back=null,ready=0;
   function raster(bank){
-    // The tile circuit expands each sample to four scanlines. A row of
+    // The tile circuit expands each sample to two or four scanlines. A row of
     // eight 5-bit samples feeds the two NES pattern-plane shifters.
     for(let i=0;i<512;i++){
-      const out=bank[i],x0=(i%32)*8,y0=(i>>5)*2;
+      const out=bank[i],x0=(i%32)*8,y0=(i>>5)*group;
       let flags=0;
       for(let x=0;x<8;x++){
-        const j=32*Math.floor((x0+x)*width/256)+y0;
-        flags|=samples[j]|samples[j+1];
+        const j=rows*Math.floor((x0+x)*width/256)+y0;
+        for(let k=0;k<group;k++) flags|=samples[j+k];
       }
       const pal=flags&8?2:flags&16?3:flags&4?1:0;
       out.attrib=pal*4;
       for(let y=0;y<8;y++){
         let lo=0,hi=0;
         for(let x=0;x<8;x++){
-          let ink=samples[32*Math.floor((x0+x)*width/256)+y0+(y>>2)]&3;
+          let ink=samples[rows*Math.floor((x0+x)*width/256)+y0+(y*group>>3)]&3;
           if(ink===1||ink===2){
             if(pal===1 && ((x+2*y)&7)<3 && (y===2||y===6)) ink++;
-            if(pal>=2){
+            if(pal>=2 && !(texture && pal===3)){
               if((x===1&&y===1)||(x===6&&y===6)) ink=3;
               else if(y===7||x===7) ink--;
             }
@@ -92,7 +101,7 @@ function installFX(nes,rom,width,ratio=6) {
         out.tile.setScanline(y,lo,hi);
       }
     }
-    cpu.cycles+=512*(16+16+1); // sample reads, pattern bytes, palette
+    cpu.cycles+=512*(8*group+16+1); // sample reads, pattern bytes, palette
   }
   function start(){
     selectWidth();

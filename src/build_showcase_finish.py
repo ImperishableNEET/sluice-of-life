@@ -77,7 +77,7 @@ def logo_tiles(frame):
                     for y in range(0, 24, 8) for x in range(0, 224, 8))
 
 
-def build(distance, output, mmc5=False, packer=False, fx=False):
+def build(distance, output, mmc5=False, packer=False, fx=False, rows=32, texture=False):
     source,chr,constants=adaptive_source()
     source=source.replace("  LDA #$88\n  STA $2000\nrestart:","  JMP @controls_card\nrestart:",1)
     source=source.replace("  LDA #$01\n  STA $4015","  LDA #$0F\n  STA $4015\n  LDA #0\n  STA $4001\n  STA $4005\n  STA $4008\n  STA $400C",1)
@@ -328,15 +328,15 @@ other_labels:
     }
     title_chr=bytearray(chr)
     install_font(title_chr,glyphs)
-    for index,(ch,rows) in enumerate(patterns.items(),48):
+    for index,(ch,glyph_rows) in enumerate(patterns.items(),48):
         start=4096+index*16
         assert not any(title_chr[start:start+16])
-        title_chr[start:start+16]=rows+rows
+        title_chr[start:start+16]=glyph_rows+glyph_rows
         card_glyphs[ch]=index
-    for index,rows in enumerate(([0,60,66,66,66,66,60,0],[0,60,126,126,126,126,60,0]),50):
+    for index,glyph_rows in enumerate(([0,60,66,66,66,66,60,0],[0,60,126,126,126,126,60,0]),50):
         start=4096+index*16
         assert not any(title_chr[start:start+16])
-        title_chr[start:start+16]=bytes(rows)*2
+        title_chr[start:start+16]=bytes(glyph_rows)*2
     logo=logo_tiles(0)
     base=4096+64*16
     assert not any(title_chr[base:base+len(logo)])
@@ -486,6 +486,9 @@ face_end:
             from packer import attach
             source=attach(source)
     source=re.sub(r"#(\d+)",lambda m:f"#${int(m[1]):02X}",source)
+    if fx and (rows==64 or texture):
+        from fxdetail import adapt
+        source=adapt(source,rows,texture)
     code,labels=assemble(source,constants)
     assert len(code)<0x3ffa
     if mmc5:
@@ -493,11 +496,19 @@ face_end:
         labels["reset"]=labels["mmc5_boot"]
     vectors=b"".join(labels[k].to_bytes(2,"little") for k in ("nmi","reset","irq"))
     data=projection_pages()+direction_banks()+direction_banks(tuple(range(4,256,8)),128)
+    if rows==64:
+        from fxdetail import projection
+        data=projection()+data[8192:]
     prg=data.ljust(6*BANK,b"\xff")+code.ljust(0x3ffa,b"\xff")+vectors
     if fx:
         # Two private execution addresses in unused PRG bank four.
         addresses=b"".join(labels[k].to_bytes(2,"little") for k in ("fx_entry","fx_done"))
         prg=prg[:4*BANK]+addresses+prg[4*BANK+4:]
+        if texture or rows==64:
+            prg=prg[:32772]+bytes([rows,int(texture)])+prg[32774:]
+    if texture:
+        from fxdetail import install_tables
+        prg=install_tables(prg,rows)
     header=b"NES\x1a"+bytes((4,32,0x51 if mmc5 else 0x41,0))+bytes(8)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(header+prg+chr)
@@ -510,9 +521,13 @@ if __name__=="__main__":
     parser.add_argument("--output", type=Path)
     parser.add_argument("--packer", action="store_true", help="Experimental JSNES extension")
     parser.add_argument("--fx",action="store_true",help="Experimental dual processor simulation")
+    parser.add_argument("--rows",type=int,choices=[32,64],default=32)
+    parser.add_argument("--texture",action="store_true")
     args=parser.parse_args()
+    if (args.rows==64 or args.texture) and not args.fx:
+        parser.error("detail options require --fx")
     if args.fx:
-        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True)
+        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True,rows=args.rows,texture=args.texture)
         raise SystemExit(0)
     if args.packer:
         args.mmc5=True

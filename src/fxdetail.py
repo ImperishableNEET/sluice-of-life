@@ -1,0 +1,89 @@
+"""Alternate sample heights and software texture mapper for the FX core."""
+def projection():
+    return bytes(max(0,min(126,40-round((z if z<128 else z-256)*46/(32*.48*(d+1)))))
+                 for d in range(32) for z in range(256))
+
+def adapt(s,rows,texture):
+    def change(a,b):
+        nonlocal s
+        assert a in s,a
+        s=s.replace(a,b,1)
+    if rows==64:
+        for reg in ('51','2B'):
+            change('LDA #$20\n  STA $'+reg,'LDA #$40\n  STA $'+reg)
+        change('fx_entry:\n','fx_entry:\n  ASL $3B\n')
+        for name in ('trim_top','drone_draw'):
+            change('CPY #$20\n  BCS @'+name,'CPY #$40\n  BCS @'+name)
+        change('CMP #$20\n  BCC @projection_done\n  LDA #$20','CMP #$40\n  BCC @projection_done\n  LDA #$40')
+        change('CMP #$0D\n  BCS @drone_skip','CMP #$1A\n  BCS @drone_skip')
+        change('CMP #$0D\n  BCC @drone_skip','CMP #$1A\n  BCC @drone_skip')
+        change('wall_loop:\n  TYA','wall_loop:\n  TYA\n  LSR A')
+        change('gate_face:\n  TYA','gate_face:\n  TYA\n  LSR A')
+    if texture:
+        s=textured(s,rows)
+    return s
+
+def textured(s,rows):
+    from pathlib import Path
+    # Retain the game's wall-normal test, and run the span routine before
+    # the usual trim, drone, mirror and bridge occlusion passes.
+    a=s.index('  TAY\n',s.index('paint_gate:'))
+    b=s.index('gate_column_done:',a)
+    s=s[:a]+'  JSR @uv_gate\n'+s[b:]
+    a=s.index('  LDA #$02\n  CPX #$FF',s.index('wall:\n',s.index('paint_gate:')))
+    b=s.index('finish:',a)
+    s=s[:a]+'''  CPX #$FF
+  BEQ @wall_y
+  JSR @uv_x
+  JMP @finish
+wall_y:
+  JSR @uv_y
+  JMP @finish
+shade_wall_distance:
+  JMP @finish
+'''+s[b:]
+    return s+'\n'+Path(__file__).with_name('uv.asm').read_text().replace('@horizon',f'${20*rows//32:02X}')
+
+def install_tables(prg,rows):
+    from math import sin,cos,pi
+    rom=bytearray(prg)
+    # Three blocks of slow data ROM. Existing host projection, FX metadata
+    # and executable code stay in place.
+    def put(address,values):
+        offset=address-0x1000+8192 if address<0x5000 else address-0x6000+24576 if address<0x8000 else address-0xa000+32776
+        data=bytes(x&255 for x in values)
+        rom[offset:offset+len(data)]=data
+    def signed(n):
+        return n if n<128 else n-256
+    for distance in range(16):
+        put(0x1000+256*distance,(min(31,round(128*(distance+.5)/max(.5,abs(signed(i)+.5)))) for i in range(256)))
+    for frac in range(32):
+        put(0x6000+256*frac,(round((signed(i)+.5)*frac/128) for i in range(256)))
+    def ink(face,x,y):
+        if face==2: # steel ribs, bolted flanges and diagonal caution band
+            if y in (0,8): return 17
+            if y in (1,9): return 19
+            if y in (6,14) and x in (2,13): return 19
+            if 10<=y<=12: return 19 if (x+y)&4 else 17
+            return 17 if x in (0,7,8,15) else 18
+        # offset masonry courses with a bevel on the lit face
+        u=(x+4*(y//4))%8
+        if y%4==0 or u==0: return 1
+        if y%4==1 and face: return 3
+        return 2 if face or u!=1 else 1
+    for face in range(3):
+        for u in range(16):
+            put(0x2000+4096*face+u*256,(ink(face,u,z>>4) for z in range(256)))
+    for angle in range(13):
+        t=angle*pi/24
+        put(0xa000+256*angle,(round((i-164)*cos(t)) for i in range(256)))
+        put(0xad00+256*angle,(round((i-111)*sin(t)) for i in range(256)))
+    put(0xba00,(round(d*.48*32/23*32/rows) for d in range(128)))
+    # Distance into a solid, measured from the incident side of its plane.
+    for axis,planes in enumerate(((0,42,52,76,86,91,101,103,139,154,164,195,200,224),
+                                  (0,58,71,82,110,116,126,144))):
+        for neg in (0,1):
+            def dist(i):
+                return min(15,min(((p-1-i if neg else i-p)&255) for p in planes))
+            put(0xbc00+512*axis+256*neg,(dist(i) for i in range(256)))
+    return bytes(rom)

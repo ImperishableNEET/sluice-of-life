@@ -55,13 +55,40 @@ Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 colum
 
 The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
 
+#### Vertical detail and texture mapping
+
+[Watch all four at 96 columns](media/fx-detail.mp4) · [Watch adaptive widths](media/fx-detail-adaptive.mp4) · [All measurements](benchmarks/fx-detail.json)
+
+Play [64 rows](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=64), [mapped surfaces](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=uv) or [both](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=both). Replace `columns=adaptive` with `columns=96` to match the fixed-width video.
+
+At 96 rays the chip has the same horizontal workload in each test. Values are fresh views per emulated second. Each take runs at its own speed. Scene cuts align the starts of encounters, with holds or cuts at the ends. Audio follows the combined version.
+
+| Pose | 32 rows | 64 rows | 32 + textures | 64 + textures |
+| --- | ---: | ---: | ---: | ---: |
+| Spillway head | 18.67 | 16.29 | 17.53 | 15.20 |
+| Under the bridge | 32.58 | 25.44 | 29.04 | 22.82 |
+| On the bridge | 17.27 | 15.14 | 16.58 | 14.56 |
+| Floodgate shut | 44.19 | 30.83 | 38.00 | 27.48 |
+| Floodgate open | 29.49 | 23.91 | 26.46 | 21.46 |
+| Mirror and reflected drone | 28.14 | 22.37 | 25.12 | 19.96 |
+| Lift at the upper dock | 34.25 | 25.69 | 29.38 | 21.92 |
+| Window shutter | 24.80 | 21.40 | 22.51 | 18.97 |
+| **96-column mean** | **28.67** | **22.63** | **25.58** | **20.30** |
+| **Adaptive mean** | **28.93** | **28.15** | **28.63** | **27.24** |
+
+The adaptive versions with 64 rows settled at 64 rays for every benchmark pose. The combined version hit 30.05 FPS at four poses and dropped to 20.79 on the bridge. Each configuration passed the six lamps, exit and restart.
+
+The 64-row projection samples every two scanlines, doubling the size of each column transfer. The tile circuit reads four samples per tile column instead of two. [Software texture mapping](src/uv.asm) uses 16×16 masonry and steel patterns stored in cartridge ROM. A ray hit supplies the horizontal coordinate. Eye height, pitch and depth determine the vertical coordinate and step. Wall crossings use a quantized correction for overshoot. During the swing, the gate uses the sampled hit projected onto the hinge axis. Coarse steps can cause shimmer, particularly near corners and during rotation. The bridge and water retain their existing screen-space patterns.
+
+The 10.74 MHz model counts the mapping instructions, an extra wait cycle for each texture or lookup ROM read and the larger transfers. No texture hardware was added. Rebuild with `--fx --rows 64`, `--fx --texture` or both flags. Run `python src/test_uv.py` for the wall and gate coordinate checks. To reproduce the videos, use the capture command below with the four matching binaries and output folders `build/fbase`, `build/f64`, `build/fuv32`, `build/fuv64` for fixed 96. Repeat with `SLUICE_FX=adaptive` and change the folder prefix from `f` to `d`. Run `python src/compare_detail.py C:/Windows/Fonts/consolab.ttf` with FFmpeg on PATH or supply a local monospace font.
+
 #### Fixed widths
 
 [Play at 96 columns](https://imperishableneet.github.io/sluice-of-life/?edition=fx) · [Compare three widths](media/fx-comparison.mp4) · [96-column run](media/fx-96.mp4) · [256-column run](media/fx-256.mp4)
 
 What if a late NES cartridge ran the whole ray tracer? A second programmable CPU executes the game's renderer, including the bridge, gate, reflected rays and shot checks. The NES handles input, game logic, sound, HUD and frame swaps.
 
-Choose a width to play. Each ray produces 32 vertical samples. At 256 columns each horizontal pixel gets its own ray. The room still uses one palette per 8×8 tile.
+Choose a width to play. The original FX builds below produce 32 vertical samples per ray. At 256 columns each horizontal pixel gets its own ray. The room still uses one palette per 8×8 tile.
 
 | Columns | Mean FPS | Slowest pose | Fastest pose |
 | ---: | ---: | ---: | ---: |

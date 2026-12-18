@@ -10,11 +10,19 @@ const adaptiveFX = fx && new URLSearchParams(location.search).get("columns") ===
 const width = adaptiveFX ? "adaptive" : [32,48,64,96,128,192,256].includes(requested) ? requested : 96;
 const experiment = edition === "packer" || fx;
 const enhanced = edition === "mmc5" || experiment;
-const romUrl = fx ? "web/fx.bin" : experiment ? "web/experimental-packer.bin?v=955baad584e9" : enhanced
+const detail = new URLSearchParams(location.search).get("detail");
+const variants = new Map([
+  ["64", ["web/fx-64.bin", "64 rows"]],
+  ["uv", ["web/fx-uv.bin", "32 rows + textures"]],
+  ["both", ["web/fx-both.bin", "64 rows + textures"]]
+]);
+const [fxPath, fxLabel] = variants.get(detail) || ["web/fx.bin", ""];
+const romUrl = fx ? fxPath : experiment ? "web/experimental-packer.bin?v=955baad584e9" : enhanced
   ? "release/sluice-of-life-mmc5.nes?v=d99f418a5097"
   : "release/sluice-of-life.nes?v=96df2f5bc0f6";
 if (enhanced) {
   document.querySelector("#edition").textContent = adaptiveFX ? "Adaptive FX · 30 FPS target" : fx ? "FX simulation · " + width + " rays" : experiment ? "Tile packer simulation" : "MMC5";
+  if (fx && fxLabel) document.querySelector("#edition").textContent += " · " + fxLabel;
   document.querySelector("#switch").href = "./";
   document.querySelector("#switch").textContent = "Play original MMC3 edition";
   if (!experiment) document.querySelector("#download").href = romUrl;
@@ -61,7 +69,7 @@ function showCheckpoint() {
   const mem = player.nes.cpu.mem;
   if (adaptiveFX && player.nes.mmap.fxVisible) {
     const label = document.querySelector("#edition");
-    const text = "Adaptive FX · " + player.nes.mmap.fxVisible + " rays";
+    const text = "Adaptive FX · " + player.nes.mmap.fxVisible + " rays" + (fxLabel ? " · " + fxLabel : "");
     if (label.textContent !== text) label.textContent = text;
   }
   const complete = mem[0xd1];
