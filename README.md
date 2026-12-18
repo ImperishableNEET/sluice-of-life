@@ -32,13 +32,46 @@ The MMC5 cartridge gives each 8×8 background tile its own palette and pattern b
 
 The current builds averaged **10.64 fresh views/s on MMC3** and **9.88 on MMC5** in Mesen 2.1.1. The extra material work costs about 7% at the same ray counts. [Eight-pose results](benchmarks/mmc5.json)
 
-[Watch side by side](media/mmc5-comparison.mp4) � [MMC5 gameplay](media/mmc5.mp4) � [Tile packer gameplay](media/packer-simulation.mp4)
+[Watch side by side](media/mmc5-comparison.mp4) · [MMC5 gameplay](media/mmc5.mp4) · [Tile packer gameplay](media/packer-simulation.mp4)
 
-Both JSNES captures start together and run at native speed. The comparison uses MMC5 audio and holds the simulation�s final frame after it finishes.
+Both JSNES captures start together and run at native speed. The comparison uses MMC5 audio and holds the simulation's final frame after it finishes.
 
-### Experimental cartridge hardware
+### FX cartridge simulation
 
-[Try the tile packer simulation](https://imperishableneet.github.io/sluice-of-life/?edition=packer) � [Compare all eight poses](benchmarks/packer.json)
+[Play at 96 columns](https://imperishableneet.github.io/sluice-of-life/?edition=fx) · [Compare three widths](media/fx-comparison.mp4) · [96-column run](media/fx-96.mp4) · [256-column run](media/fx-256.mp4)
+
+What if a late NES cartridge ran the whole ray tracer? A second programmable CPU executes the game's renderer, including the bridge, gate, reflected rays and shot checks. The NES handles input, game logic, sound, HUD and frame swaps.
+
+Choose a width to play. Each ray produces 32 vertical samples. At 256 columns each horizontal pixel gets its own ray. The room still uses one palette per 8×8 tile.
+
+| Columns | Mean FPS | Slowest pose | Fastest pose |
+| ---: | ---: | ---: | ---: |
+| [32](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=32) | 56.04 | 43.43 | 60.10 |
+| [48](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=48) | 47.49 | 31.16 | 60.10 |
+| [64](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=64) | 39.59 | 24.53 | 58.79 |
+| [96](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=96) | 28.67 | 17.27 | 44.19 |
+| [128](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=128) | 22.50 | 13.25 | 35.22 |
+| [192](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=192) | 15.73 | 9.04 | 25.25 |
+| [256](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=256) | 12.10 | 6.85 | 19.66 |
+
+[Eight poses and sample counts](benchmarks/fx.json). Each rate counts completed views per emulated second in JSNES 3.1.0 with the cartridge extension. The mean weights each pose equally. All widths passed the six lamps, exit and restart. The comparison starts each scene together, holds the last frame of shorter takes and uses 256-column audio. Movement follows renderer updates, so faster versions also traverse the room sooner.
+
+#### Hardware assumptions
+
+This hypothetical premium cartridge takes inspiration from Super FX. Its processor runs 6502-compatible code. The [Nintendo development manual](https://www.backoldgaming.com/data/medias/files/documents/book2.pdf#page=91) gives a 10.74 MHz precedent. The [model](web/fx.js) runs six chip cycles per NTSC host cycle. It counts CPU bus cycles, adds one wait cycle per vector ROM read and charges 32 cycles per column transfer plus 33 per tile for the dedicated tile circuit. The host fills a 256-byte mailbox and polls for completion. A vblank write selects the finished bank.
+
+The estimate assumes private single-cycle program and data SRAM, a direction ROM, three independent display buffers (8 KiB of patterns and 512 palette bytes each), and logic selecting patterns by tile position. JSNES supplies those tiles through its mapper interface. Physical PPU fetch timing, memory contention, cost and power remain unverified. The experimental binary needs this player. The download button supplies the standard MMC5 ROM.
+
+To reproduce a run after installing dependencies, use a POSIX shell from the repository root.
+
+```sh
+python src/build_showcase_finish.py --fx
+SLUICE_FX=96 SLUICE_ROM="$PWD/build/fx.bin" node src/record_showcase.cjs build/chip96 final
+```
+
+### Tile packer simulation
+
+[Try the tile packer simulation](https://imperishableneet.github.io/sluice-of-life/?edition=packer) · [Compare all eight poses](benchmarks/packer.json)
 
 The NES still casts every ray. It sends the resulting vertical strips to a simulated cartridge circuit that combines adjacent samples into background tiles and selects their textures and palettes. The best place to feel the difference is a turn beside the bridge.
 

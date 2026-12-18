@@ -1,0 +1,104 @@
+// Experimental cartridge. A second 6502-compatible processor, separate
+// program SRAM, vector ROM, column DMA and banked background tile RAM.
+function installFX(nes,rom,width,ratio=6) {
+  if (![32,48,64,96,128,192,256].includes(width)) throw Error("Unsupported width");
+  const host=nes.cpu, mapper=nes.mmap;
+  const cpu=Object.create(host), ram=new Uint8Array(65536);
+  ram.set(rom.subarray(16,8208),0x8000);
+  ram.set(rom.subarray(49168,65552),0xc000);
+  const entry=rom[32784]+256*rom[32785], end=rom[32786]+256*rom[32787];
+  const vectors=new Uint8Array(64*width*4);
+  for(let h=0;h<64;h++){
+    const a=h*Math.PI/32,c=Math.cos(a),s=Math.sin(a);
+    for(let x=0;x<width;x++){
+      const u=.8*((2*x+1)/width-1);
+      const dx=Math.round((c-s*u)*1966.08),dy=Math.round((s+c*u)*1966.08);
+      vectors.set([dx,dx>>8,dy,dy>>8],4*(h*width+x));
+    }
+  }
+  ram[0x5605]=width&255;
+  ram[0x5606]=Math.round(width*7/16);
+  ram[0x5607]=Math.round(width*9/16);
+  const samples=new Uint8Array(32*width);
+  cpu.mem=ram;
+  cpu.resetPending=cpu.prevNeedNmi=cpu.prevRunIrq=false;
+  cpu.read=function(a){
+    this.cycles++;
+    if(a>=0x5600 && a<0x5604){
+      this.cycles++; // slower vector ROM
+      return vectors[4*(ram[2]*width+ram[5])+a-0x5600];
+    }
+    return ram[a];
+  };
+  cpu.write=function(a,v){
+    this.cycles++;
+    if(a===0x5604){
+      samples.set(ram.subarray(0x700,0x720),32*ram[5]);
+      this.cycles+=32;
+    } else ram[a]=v;
+  };
+  const Tile=nes.rom.vromTile[0][0].constructor;
+  const banks=Array.from({length:3},()=>Array.from({length:512},()=>({tile:new Tile(),attrib:0})));
+  let front=null,pending=null,back=null,ready=0;
+  function raster(bank){
+    // The tile circuit expands each sample to four scanlines. A row of
+    // eight 5-bit samples feeds the two NES pattern-plane shifters.
+    for(let i=0;i<512;i++){
+      const out=bank[i],x0=(i%32)*8,y0=(i>>5)*2;
+      let flags=0;
+      for(let x=0;x<8;x++){
+        const j=32*Math.floor((x0+x)*width/256)+y0;
+        flags|=samples[j]|samples[j+1];
+      }
+      const pal=flags&8?2:flags&16?3:flags&4?1:0;
+      out.attrib=pal*4;
+      for(let y=0;y<8;y++){
+        let lo=0,hi=0;
+        for(let x=0;x<8;x++){
+          let ink=samples[32*Math.floor((x0+x)*width/256)+y0+(y>>2)]&3;
+          if(ink===1||ink===2){
+            if(pal===1 && ((x+2*y)&7)<3 && (y===2||y===6)) ink++;
+            if(pal>=2){
+              if((x===1&&y===1)||(x===6&&y===6)) ink=3;
+              else if(y===7||x===7) ink--;
+            }
+          }
+          lo=lo*2+(ink&1); hi=hi*2+(ink>>1);
+        }
+        out.tile.setScanline(y,lo,hi);
+      }
+    }
+    cpu.cycles+=512*(16+16+1); // sample reads, pattern bytes, palette
+  }
+  function start(){
+    cpu.REG_PC=entry;cpu.REG_SP=255;cpu.cycles=0;
+    while(cpu.REG_PC!==end){
+      cpu.emulate();
+      if(cpu.cycles>5000000) throw Error("FX timeout "+cpu.REG_PC.toString(16));
+    }
+    back=banks.find(b=>b!==front&&b!==pending);
+    raster(back);
+    ready=host.cycles+Math.ceil(cpu.cycles/ratio);
+  }
+  const write=mapper.write.bind(mapper),load=mapper.load.bind(mapper);
+  mapper.write=(a,v)=>{
+    if(a>=0x5500&&a<0x5600) ram[a&255]=v;
+    else if(a===0x5400) start();
+    else if(a===0x5402){front=pending;pending=null;}
+    else if(a===0x5403) pending=back;
+    else write(a,v);
+  };
+  mapper.load=a=>{
+    if(a===0x5401){
+      if(host.cycles<ready)return 1;
+      return 0;
+    }
+    if(a>=0x5500&&a<0x5600)return ram[a&255];
+    return load(a);
+  };
+  const tile=mapper.getBgTileData.bind(mapper);
+  mapper.getBgTileData=(base,index,x,y)=>front&&y>=6&&y<22?
+    front[(y-6)*32+x]:tile(base,index,x,y);
+
+}
+if(typeof module!=="undefined")module.exports=installFX;

@@ -77,7 +77,7 @@ def logo_tiles(frame):
                     for y in range(0, 24, 8) for x in range(0, 224, 8))
 
 
-def build(distance, output, mmc5=False, packer=False):
+def build(distance, output, mmc5=False, packer=False, fx=False):
     source,chr,constants=adaptive_source()
     source=source.replace("  LDA #$88\n  STA $2000\nrestart:","  JMP @controls_card\nrestart:",1)
     source=source.replace("  LDA #$01\n  STA $4015","  LDA #$0F\n  STA $4015\n  LDA #0\n  STA $4001\n  STA $4005\n  STA $4008\n  STA $400C",1)
@@ -479,7 +479,10 @@ face_end:
     if mmc5:
         from mmc5 import convert
         source,chr=convert(source,chr)
-        if packer:
+        if fx:
+            from fxbuild import attach
+            source=attach(source)
+        elif packer:
             from packer import attach
             source=attach(source)
     source=re.sub(r"#(\d+)",lambda m:f"#${int(m[1]):02X}",source)
@@ -491,6 +494,10 @@ face_end:
     vectors=b"".join(labels[k].to_bytes(2,"little") for k in ("nmi","reset","irq"))
     data=projection_pages()+direction_banks()+direction_banks(tuple(range(4,256,8)),128)
     prg=data.ljust(6*BANK,b"\xff")+code.ljust(0x3ffa,b"\xff")+vectors
+    if fx:
+        # Two private execution addresses in unused PRG bank four.
+        addresses=b"".join(labels[k].to_bytes(2,"little") for k in ("fx_entry","fx_done"))
+        prg=prg[:4*BANK]+addresses+prg[4*BANK+4:]
     header=b"NES\x1a"+bytes((4,32,0x51 if mmc5 else 0x41,0))+bytes(8)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(header+prg+chr)
@@ -502,7 +509,11 @@ if __name__=="__main__":
     parser.add_argument("--mmc5", action="store_true")
     parser.add_argument("--output", type=Path)
     parser.add_argument("--packer", action="store_true", help="Experimental JSNES extension")
+    parser.add_argument("--fx",action="store_true",help="Experimental dual processor simulation")
     args=parser.parse_args()
+    if args.fx:
+        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True)
+        raise SystemExit(0)
     if args.packer:
         args.mmc5=True
     name="sluice-of-life-mmc5.nes" if args.mmc5 else "sluice-of-life.nes"

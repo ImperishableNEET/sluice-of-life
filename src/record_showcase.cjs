@@ -53,6 +53,8 @@ async function run() {
   nes.loadROM(rom);
   const packer = process.env.SLUICE_PACKER === "1";
   if (packer) require("../web/packer.js")(nes);
+  const fx=Number(process.env.SLUICE_FX||0);
+  if(fx) require("../web/fx.js")(nes,rom,fx);
   const cpu=nes.cpu;
   let mem=cpu.mem;
   const state=()=>({
@@ -60,7 +62,7 @@ async function run() {
     aim:mem[0x10], lift:mem[0x1b], liftTarget:mem[0x48], liftDrone:mem[0x0f],
     shutter:mem[0x19], gate:mem[0x56], gateTarget:mem[0x57], mirrorDrone:mem[0x6c],
     reflected:mem[0x73], direct:mem[0x72], cast:mem[0xae],
-    columns:adaptive?(mem[0xb4]?48:32):format==="middle"?48:format==="classic"?32:64
+    columns:fx|| (adaptive?(mem[0xb4]?48:32):format==="middle"?48:format==="classic"?32:64)
   });
   let timings=[];
   let drawStart;
@@ -140,7 +142,7 @@ async function run() {
       timings=[];
       tick(210);
       const samples=timings.slice(2,-2);
-      assert(samples.length>=8 && samples.every(v=>v.x===pose.x&&v.y===pose.y&&v.heading===pose.heading&&v.columns===32));
+      assert(samples.length>=8 && samples.every(v=>v.x===pose.x&&v.y===pose.y&&v.heading===pose.heading&&v.columns===(fx||32)));
       const times=samples.map(v=>v.presentedAt).filter(Number.isFinite);
       const period=(times.at(-1)-times[0])/(times.length-1);
       const rate=Number((1789773/period).toFixed(2));
@@ -168,9 +170,9 @@ async function run() {
       const endTimes=samples.map((v)=>v.presentedAt).filter(Number.isFinite);
       const avg=(k)=>samples.reduce((sum,v)=>sum+v[k],0)/samples.length;
       const period=(endTimes.at(-1)-endTimes[0])/(endTimes.length-1);
-      const method=adaptive?"adaptive32-48":format==="middle"?"fixed48":
+      const method=fx?"fx"+fx:adaptive?"adaptive32-48":format==="middle"?"fixed48":
         format==="classic"?"classic32":mode?"fixed":"boundary";
-      const framesByColumns=Object.fromEntries([32,48,64].map((width)=>
+      const framesByColumns=Object.fromEntries((fx?[fx]:[32,48,64]).map((width)=>
         [width,samples.filter(v=>v.columns===width).length]));
       console.log(name,method,(1789773/period).toFixed(2),framesByColumns);
       measurements.push({name, mode:method, pose:start, n:samples.length, framesByColumns,
@@ -363,6 +365,7 @@ async function run() {
   if (polished) {
     nes.loadROM(rom);
     if (packer) require("../web/packer.js")(nes);
+    if(fx) require("../web/fx.js")(nes,rom,fx);
     mem=nes.cpu.mem;
     tick(25);
     press("START",()=>mem[0xcb]===2,25);
