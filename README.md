@@ -32,6 +32,10 @@ The MMC5 cartridge gives each 8Ã—8 background tile its own palette and pattern b
 
 The current builds averaged **10.64 fresh views/s on MMC3** and **9.88 on MMC5** in Mesen 2.1.1. The extra material work costs about 7% at the same ray counts. [Eight-pose results](benchmarks/mmc5.json)
 
+[Watch side by side](media/mmc5-comparison.mp4) · [MMC5 gameplay](media/mmc5.mp4) · [Tile packer gameplay](media/packer-simulation.mp4)
+
+Both JSNES captures start together and run at native speed. The comparison uses MMC5 audio and holds the simulation’s final frame after it finishes.
+
 ### Experimental cartridge hardware
 
 [Try the tile packer simulation](https://imperishableneet.github.io/sluice-of-life/?edition=packer) · [Compare all eight poses](benchmarks/packer.json)
