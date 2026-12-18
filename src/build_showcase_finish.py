@@ -77,7 +77,7 @@ def logo_tiles(frame):
                     for y in range(0, 24, 8) for x in range(0, 224, 8))
 
 
-def build(distance, output):
+def build(distance, output, mmc5=False, packer=False):
     source,chr,constants=adaptive_source()
     source=source.replace("  LDA #$88\n  STA $2000\nrestart:","  JMP @controls_card\nrestart:",1)
     source=source.replace("  LDA #$01\n  STA $4015","  LDA #$0F\n  STA $4015\n  LDA #0\n  STA $4001\n  STA $4005\n  STA $4008\n  STA $400C",1)
@@ -476,13 +476,22 @@ face_end:
   JMP @face_done
 """
     source=colour_source(source)
+    if mmc5:
+        from mmc5 import convert
+        source,chr=convert(source,chr)
+        if packer:
+            from packer import attach
+            source=attach(source)
     source=re.sub(r"#(\d+)",lambda m:f"#${int(m[1]):02X}",source)
     code,labels=assemble(source,constants)
     assert len(code)<0x3ffa
+    if mmc5:
+        assert labels["mmc5_boot"] >= 0xE000
+        labels["reset"]=labels["mmc5_boot"]
     vectors=b"".join(labels[k].to_bytes(2,"little") for k in ("nmi","reset","irq"))
     data=projection_pages()+direction_banks()+direction_banks(tuple(range(4,256,8)),128)
     prg=data.ljust(6*BANK,b"\xff")+code.ljust(0x3ffa,b"\xff")+vectors
-    header=b"NES\x1a"+bytes((4,32,0x41,0))+bytes(8)
+    header=b"NES\x1a"+bytes((4,32,0x51 if mmc5 else 0x41,0))+bytes(8)
     output.parent.mkdir(parents=True,exist_ok=True)
     output.write_bytes(header+prg+chr)
     print(output.name, len(code), "code bytes;",distance,"bridge steps")
@@ -490,7 +499,13 @@ face_end:
 if __name__=="__main__":
     parser=argparse.ArgumentParser()
     parser.add_argument("--bridge-distance",type=int,choices=(18,22,28),default=18)
-    parser.add_argument("--output", type=Path,
-                        default=ROOT.parent/"build"/"sluice-of-life.nes")
+    parser.add_argument("--mmc5", action="store_true")
+    parser.add_argument("--output", type=Path)
+    parser.add_argument("--packer", action="store_true", help="Experimental JSNES extension")
     args=parser.parse_args()
-    build(args.bridge_distance,args.output)
+    if args.packer:
+        args.mmc5=True
+    name="sluice-of-life-mmc5.nes" if args.mmc5 else "sluice-of-life.nes"
+    if args.packer:
+        name="experimental-packer.bin"
+    build(args.bridge_distance,args.output or ROOT.parent/"build"/name,args.mmc5,args.packer)

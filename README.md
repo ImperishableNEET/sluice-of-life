@@ -4,7 +4,7 @@
 
 Sluice of Life is an experimental first-person NES raycaster demo inspired by Doom and Build Engine games.
 
-**[Play in your browser](https://imperishableneet.github.io/sluice-of-life/)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 28-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
+**[Play MMC3](https://imperishableneet.github.io/sluice-of-life/)** · **[Play MMC5](https://imperishableneet.github.io/sluice-of-life/?edition=mmc5)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 28-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
 
 Walk beneath a bridge, loop around and cross its deck, then use a working security mirror to spot a drone around a blind corner.
 
@@ -20,9 +20,36 @@ The two bridge views share the same position and heading at different elevations
 
 [Lift firing slot](media/lift-firing-slot.png)
 
+## MMC5 edition
+
+[Play the textured edition](https://imperishableneet.github.io/sluice-of-life/?edition=mmc5) · [Download the MMC5 ROM](release/sluice-of-life-mmc5.nes)
+
+| Spillway | Bridge deck | Floodgate |
+| --- | --- | --- |
+| ![Cyan ripples](media/mmc5-spillway-head.png) | ![Riveted deck](media/mmc5-on-the-bridge.png) | ![Red steel panels](media/mmc5-floodgate-shut.png) |
+
+The MMC5 cartridge gives each 8×8 background tile its own palette and pattern bank. Water picks up ripples, metal gains seams and rivets, and less of the surrounding concrete takes on the bridge colour. The tile patterns repeat in screen space. Both editions use the same map, six objectives and 32/48-ray renderer.
+
+The current builds averaged **10.64 fresh views/s on MMC3** and **9.88 on MMC5** in Mesen 2.1.1. The extra material work costs about 7% at the same ray counts. [Eight-pose results](benchmarks/mmc5.json)
+
+### Experimental cartridge hardware
+
+[Try the tile packer simulation](https://imperishableneet.github.io/sluice-of-life/?edition=packer) � [Compare all eight poses](benchmarks/packer.json)
+
+The NES still casts every ray. It sends the resulting vertical strips to a simulated cartridge circuit that combines adjacent samples into background tiles and selects their textures and palettes. The best place to feel the difference is a turn beside the bridge.
+
+In JSNES 3.1.0 the textured edition averaged **9.88 fresh views/s** and the simulation averaged **11.21**. The CPU pays for each port write. The model assumes the circuit finishes between writes without slowing down the CPU. Physical hardware timing remains untested.
+
+The experimental binary requires the [JSNES extension](web/packer.js). The browser download offers the standard MMC5 ROM. To reproduce the simulation after running `npm ci`, use a POSIX shell from the repository root.
+
+```sh
+python src/build_showcase_finish.py --packer
+SLUICE_PACKER=1 SLUICE_ROM="$PWD/build/experimental-packer.bin" node src/record_showcase.cjs build/packer-test final
+```
+
 ## Play
 
-Open the browser player or load the ROM in an NTSC NES emulator with MMC3 support. Tested in Mesen 2.1.1 and JSNES 3.1.0. Physical NES testing is pending.
+Open the browser player or load the ROM in an NTSC NES emulator with support for the selected mapper (MMC3 or MMC5). Tested in Mesen 2.1.1 and JSNES 3.1.0. Physical NES testing is pending.
 
 | Action | Keyboard | Touch | NES pad |
 | --- | --- | --- | --- |
@@ -52,7 +79,7 @@ The engine ray-marches a BSP-classified room with fixed-point arithmetic. Height
 
 The showcase switches between **32 and 48 rays** while holding the horizontal field of view at about **77 degrees**. It favors 32 rays throughout the bridge area and uses recent rendering time to adjust quality elsewhere. The APU supplies the lift motor and dock chime, floodgate ratchet and latch, and shutter pitch sweeps.
 
-The colour pass averages **10.67 fresh views per second in Mesen 2.1.1 (NTSC)** and **10.68 in JSNES 3.1.0**. Both are down about **5%** from 11.23 across the same eight poses, with matching ray widths and sample counts. Mesen recorded no late scroll writes. [Per-pose benchmark data](benchmarks/adaptive-final.json)
+The earlier MMC3 colour pass averaged **10.67 fresh views per second in Mesen 2.1.1 (NTSC)** and **10.68 in JSNES 3.1.0**. Both are down about **5%** from 11.23 across the same eight poses, with matching ray widths and sample counts. Mesen recorded no late scroll writes. [Per-pose benchmark data](benchmarks/adaptive-final.json)
 
 The scene uses charcoal overhead, gray checker-patterned floors, directionally shaded concrete walls with a darker distance band, cyan water, amber bridge metal with a dark underside, and a red floodgate. The NES shares one three-colour palette plus black across each 16×16 background area. The amber bridge palette takes priority when it shares an area with water or the gate. Fine edges can pick up a neighbour's tint, so surface patterns and lightness carry detail inside each area. The game still uploads views over three vblanks.
 
@@ -63,9 +90,10 @@ Python 3.11 was used for the release build. From the repository root:
 ```sh
 python -m pip install -r requirements.txt
 python src/build_showcase_finish.py
+python src/build_showcase_finish.py --mmc5
 ```
 
-The build writes `build/sluice-of-life.nes`. The shipped ROM and its SHA-256 checksum are in [release/](release/). The assembly files and Python ROM builders are in [src/](src/).
+The builds write `build/sluice-of-life.nes` and `build/sluice-of-life-mmc5.nes`. Both shipped ROMs and their SHA-256 checksums are in [release/](release/). The assembly files and Python ROM builders are in [src/](src/).
 
 ## Reproduce the capture and benchmark
 
@@ -82,6 +110,8 @@ For cycle-timed measurements, configure an NES controller on port 1 in Mesen 2.1
 
 ```sh
 Mesen --enableStdout --testRunner src/benchmark_mesen.lua release/sluice-of-life.nes
+Mesen --enableStdout --testRunner src/benchmark_mesen.lua release/sluice-of-life-mmc5.nes
+Mesen --enableStdout --testRunner src/test_route.lua release/sluice-of-life-mmc5.nes
 ```
 
-Both emulators measure completed viewport presentations per emulated second. The benchmark does not count repeated TV refreshes as new views.
+The route test uses controller inputs to play through the six lamps, exit and restart. Both emulators measure completed viewport presentations per emulated second. The benchmark does not count repeated TV refreshes as new views.

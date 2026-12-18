@@ -11,13 +11,14 @@
   <title>Sluice of Life</title>
   <link rel="stylesheet" href="web/player.css?v=96df2f5bc0f6">
   <script defer src="web/vendor/jsnes-3.1.0.min.js"></script>
-  <script defer src="web/player.js?v=96df2f5bc0f6"></script>
+  <script defer src="web/packer.js"></script>
+  <script defer src="web/player.js?v=mmc5-2"></script>
 </head>
 <body>
   <main>
     <header>
       <h1>Sluice <span>of Life</span></h1>
-      <p>IMPERISHABLE_NEET, 2026</p>
+      <p>IMPERISHABLE_NEET, 2026 · <span id="edition">MMC3</span></p>
     </header>
     <div class="layout">
       <section aria-label="Browser game">
@@ -57,8 +58,9 @@
         </dl>
         <p class="detail">Open the floodgate and light all six lamps. Use Scenes at the title to jump to an encounter.</p>
         <nav aria-label="Project links">
-          <a href="release/sluice-of-life.nes" download>Download NES ROM</a>
-          <a href="media/mirror-first.mp4">Watch the reel</a>
+          <a id="switch" href="?edition=mmc5">Play textured MMC5 edition</a>
+          <a id="download" href="release/sluice-of-life.nes" download>Download NES ROM</a>
+          <a href="media/mirror-first.mp4">Watch the MMC3 reel</a>
           <a href="https://github.com/ImperishableNEET/sluice-of-life">Source on GitHub</a>
         </nav>
       </aside>

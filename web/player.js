@@ -3,7 +3,20 @@ const cover = document.querySelector("#cover");
 const play = document.querySelector("#play");
 const pause = document.querySelector("#pause");
 const status = document.querySelector("#status");
-const romUrl = "release/sluice-of-life.nes?v=96df2f5bc0f6";
+const edition = new URLSearchParams(location.search).get("edition");
+const experiment = edition === "packer";
+const enhanced = edition === "mmc5" || experiment;
+const romUrl = experiment ? "web/experimental-packer.bin?v=955baad584e9" : enhanced
+  ? "release/sluice-of-life-mmc5.nes?v=d99f418a5097"
+  : "release/sluice-of-life.nes?v=96df2f5bc0f6";
+if (enhanced) {
+  document.querySelector("#edition").textContent = experiment ? "Tile packer simulation" : "MMC5";
+  document.querySelector("#switch").href = "./";
+  document.querySelector("#switch").textContent = "Play original MMC3 edition";
+  if (!experiment) document.querySelector("#download").href = romUrl;
+  else document.querySelector("#download").href = "release/sluice-of-life-mmc5.nes";
+  document.querySelector("#download").textContent = "Download MMC5 ROM";
+}
 let rom;
 let player;
 let running = false;
@@ -62,7 +75,7 @@ async function preload() {
     const response = await fetch(romUrl);
     if (!response.ok) throw new Error("ROM download failed");
     rom = new Uint8Array(await response.arrayBuffer());
-    play.textContent = "Play Sluice of Life";
+    play.textContent = experiment ? "Play chip simulation" : "Play Sluice of Life";
     status.textContent = "Keyboard, gamepad, or on-screen controls.";
   } catch {
     play.textContent = "Retry";
@@ -137,6 +150,7 @@ play.addEventListener("click", () => {
       for (const source of pendingRelease) endTap(source);
     };
     player.loadROM(rom);
+    if (experiment) installPacker(nes);
     running = true;
     cover.hidden = true;
     pause.disabled = false;

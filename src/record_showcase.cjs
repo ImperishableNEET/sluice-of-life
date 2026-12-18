@@ -51,6 +51,8 @@ async function run() {
     }
   });
   nes.loadROM(rom);
+  const packer = process.env.SLUICE_PACKER === "1";
+  if (packer) require("../web/packer.js")(nes);
   const cpu=nes.cpu;
   let mem=cpu.mem;
   const state=()=>({
@@ -360,6 +362,7 @@ async function run() {
   }
   if (polished) {
     nes.loadROM(rom);
+    if (packer) require("../web/packer.js")(nes);
     mem=nes.cpu.mem;
     tick(25);
     press("START",()=>mem[0xcb]===2,25);

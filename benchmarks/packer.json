@@ -1,0 +1,55 @@
+{
+  "software": "JSNES 3.1.0",
+  "assumption": "Simulated tile packing with no bus stalls. No custom hardware measured.",
+  "romSha256": "955baad584e96df6ce0a35eeb4344503c0b8697ff9b4c7143a5090f22e6c6459",
+  "poses": [
+    {
+      "name": "Spillway head",
+      "mmc5": 8.52,
+      "packer": 9.06,
+      "samples": 374
+    },
+    {
+      "name": "Under the bridge",
+      "mmc5": 13.92,
+      "packer": 15.43,
+      "samples": 166
+    },
+    {
+      "name": "On the bridge",
+      "mmc5": 7.93,
+      "packer": 8.37,
+      "samples": 418
+    },
+    {
+      "name": "Floodgate shut",
+      "mmc5": 11.78,
+      "packer": 14.68,
+      "samples": 144
+    },
+    {
+      "name": "Floodgate open",
+      "mmc5": 8.41,
+      "packer": 9.78,
+      "samples": 280
+    },
+    {
+      "name": "Mirror and reflected drone",
+      "mmc5": 7.98,
+      "packer": 9.17,
+      "samples": 299
+    },
+    {
+      "name": "Lift at the upper dock",
+      "mmc5": 9.49,
+      "packer": 11.27,
+      "samples": 215
+    },
+    {
+      "name": "Window shutter",
+      "mmc5": 11.01,
+      "packer": 11.88,
+      "samples": 292
+    }
+  ]
+}

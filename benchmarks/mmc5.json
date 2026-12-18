@@ -1,0 +1,154 @@
+{
+  "emulator": "Mesen 2.1.1 NTSC",
+  "unit": "fresh views per second",
+  "poses": {
+    "Spillway head": {
+      "mmc3": {
+        "rate": 9.0,
+        "views": 38,
+        "cycles": 196316,
+        "samples": 374,
+        "views32": 38,
+        "views48": 0
+      },
+      "mmc5": {
+        "rate": 8.55,
+        "views": 36,
+        "cycles": 206498,
+        "samples": 374,
+        "views32": 36,
+        "views48": 0
+      }
+    },
+    "Under the bridge": {
+      "mmc3": {
+        "rate": 15.2,
+        "views": 67,
+        "cycles": 115069,
+        "samples": 166,
+        "views32": 67,
+        "views48": 0
+      },
+      "mmc5": {
+        "rate": 13.92,
+        "views": 61,
+        "cycles": 125313,
+        "samples": 166,
+        "views32": 61,
+        "views48": 0
+      }
+    },
+    "On the bridge": {
+      "mmc3": {
+        "rate": 8.3,
+        "views": 30,
+        "cycles": 212272,
+        "samples": 418,
+        "views32": 30,
+        "views48": 0
+      },
+      "mmc5": {
+        "rate": 7.95,
+        "views": 28,
+        "cycles": 222671,
+        "samples": 418,
+        "views32": 28,
+        "views48": 0
+      }
+    },
+    "Floodgate shut": {
+      "mmc3": {
+        "rate": 12.99,
+        "views": 57,
+        "cycles": 134766,
+        "samples": 144,
+        "views32": 0,
+        "views48": 57
+      },
+      "mmc5": {
+        "rate": 11.78,
+        "views": 50,
+        "cycles": 148946,
+        "samples": 144,
+        "views32": 0,
+        "views48": 50
+      }
+    },
+    "Floodgate open": {
+      "mmc3": {
+        "rate": 9.0,
+        "views": 38,
+        "cycles": 195420,
+        "samples": 280,
+        "views32": 0,
+        "views48": 38
+      },
+      "mmc5": {
+        "rate": 8.41,
+        "views": 35,
+        "cycles": 209868,
+        "samples": 280,
+        "views32": 0,
+        "views48": 35
+      }
+    },
+    "Mirror and reflected drone": {
+      "mmc3": {
+        "rate": 8.55,
+        "views": 33,
+        "cycles": 206273,
+        "samples": 299,
+        "views32": 0,
+        "views48": 33
+      },
+      "mmc5": {
+        "rate": 7.96,
+        "views": 30,
+        "cycles": 221542,
+        "samples": 299,
+        "views32": 0,
+        "views48": 30
+      }
+    },
+    "Lift at the upper dock": {
+      "mmc3": {
+        "rate": 10.34,
+        "views": 44,
+        "cycles": 170125,
+        "samples": 215,
+        "views32": 0,
+        "views48": 44
+      },
+      "mmc5": {
+        "rate": 9.49,
+        "views": 40,
+        "cycles": 185699,
+        "samples": 215,
+        "views32": 0,
+        "views48": 40
+      }
+    },
+    "Window shutter": {
+      "mmc3": {
+        "rate": 11.74,
+        "views": 51,
+        "cycles": 149109,
+        "samples": 292,
+        "views32": 51,
+        "views48": 0
+      },
+      "mmc5": {
+        "rate": 11.01,
+        "views": 47,
+        "cycles": 159487,
+        "samples": 292,
+        "views32": 47,
+        "views48": 0
+      }
+    }
+  },
+  "mmc3Sha256": "96df2f5bc0f67bc92864b2de8f4ec4a4bce578762297576dd492dadeed78afcc",
+  "mmc3Mean": 10.64,
+  "mmc5Sha256": "d99f418a509721553e033c0a582e706bde4d974a98edc7d54b072f914f74ae40",
+  "mmc5Mean": 9.88
+}
