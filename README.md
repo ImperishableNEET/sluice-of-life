@@ -201,4 +201,6 @@ The route test uses controller inputs to play through the six lamps, exit and re
 
 ## License
 
-The original work by ImperishableNEET in this repository is available under the [MIT License](LICENSE). Third-party components and data retain their own licenses. See the [JSNES license](web/vendor/JSNES-LICENSE.txt).
+The [MIT License](LICENSE) covers ImperishableNEET's original game and browser code, graphics, audio, ROMs, documentation, screenshots, and videos. Third-party components retain their own licenses.
+
+The browser player bundles the upstream JSNES 3.1.0 distribution under the [Apache License 2.0](web/vendor/JSNES-LICENSE.txt).
