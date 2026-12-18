@@ -90,7 +90,7 @@ function showCheckpoint() {
   const complete = mem[0xd1];
   const run = mem[0xd6];
   const next = document.querySelector('[data-button="SELECT"]');
-  next.disabled = Boolean(run);
+  next.hidden = Boolean(run);
   startRun.textContent = mem[0xcb] === 2 ? "Retry" : "Start run";
   const message = mem[0xcb] === 2
     ? complete === 63 ? (run && !mem[0xda] ? "All six lamps are lit. Walk through the opening at the foot of the stairs." : "All six goals complete.")
@@ -159,6 +159,9 @@ function fail() {
   player = undefined;
   running = false;
   cover.hidden = false;
+  cover.classList.remove("paused");
+  document.querySelector(".controller").hidden = true;
+  document.querySelector(".player-tools").hidden = true;
   pause.disabled = mute.disabled = reset.disabled = true;
   play.textContent = "Restart player";
   status.textContent = "The emulator stopped. Restart to try again.";
@@ -198,6 +201,9 @@ function boot(startImmediately) {
     else if (experiment) installPacker(nes);
     running = true;
     cover.hidden = true;
+    cover.classList.remove("paused");
+    document.querySelector(".controller").hidden = false;
+    document.querySelector(".player-tools").hidden = false;
     pause.disabled = mute.disabled = reset.disabled = false;
     pause.textContent = "Pause";
     showCheckpoint();
@@ -206,7 +212,7 @@ function boot(startImmediately) {
     fail();
   }
 }
-play.addEventListener("click", () => boot(true));
+play.addEventListener("click", () => player ? togglePause() : boot(true));
 reset.addEventListener("click", () => boot(false));
 mute.addEventListener("click", () => {
   muted = !muted;
@@ -221,8 +227,13 @@ function togglePause() {
     player.stop();
     running = false;
     pause.textContent = "Resume";
+    cover.classList.add("paused");
+    cover.hidden = false;
+    play.textContent = "Resume game";
+    screen.focus({ preventScroll: true });
     status.textContent = "Paused. Choose Resume or press Esc to continue.";
   } else {
+    cover.hidden = true;
     player.start();
     running = true;
     pause.textContent = "Pause";
@@ -234,25 +245,39 @@ pause.addEventListener("click", togglePause);
 
 const keys = {
   ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
+  KeyW: "UP", KeyS: "DOWN", KeyA: "LEFT", KeyD: "RIGHT", KeyE: "A",
   KeyN: "SELECT", Space: "B", KeyX: "B", KeyZ: "A", Enter: "START"
 };
 document.addEventListener("keydown", (event) => {
-  if (player && event.code === "Escape" && !event.repeat) {
+  if (event.ctrlKey || event.metaKey || event.altKey) return;
+  const enter = event.code === "Enter" && !event.target.closest?.("a, button");
+  if (enter && !player && !play.disabled && !event.repeat) {
+    event.preventDefault();
+    play.click();
+    return;
+  }
+  if (player && (event.code === "Escape" || (enter && (!running || player.nes.cpu.mem[0xcb] === 2)))) {
+    if (event.repeat) return;
     event.preventDefault();
     togglePause();
     return;
   }
-  if (!running || !Object.hasOwn(keys, event.code) || event.ctrlKey ||
-      event.altKey || event.metaKey || event.target.closest?.("a, button")) return;
+  if (!Object.hasOwn(keys, event.code) || event.target.closest?.("a, button")) return;
+  if (player && !running && !event.repeat) togglePause();
+  if (!running) return;
   event.preventDefault();
   if (event.code === "KeyN" && player.nes.cpu.mem[0xd6]) return;
   hold(event.code, buttonsFor(keys[event.code]));
 });
 document.addEventListener("keyup", (event) => endTap(event.code));
 window.addEventListener("blur", releaseAll);
+document.addEventListener("visibilitychange", () => {
+  if (document.hidden && running) togglePause();
+});
 
 document.querySelectorAll("[data-button]").forEach((button) => {
   button.addEventListener("pointerdown", (event) => {
+    if (player && !running) togglePause();
     if (!running) return;
     event.preventDefault();
     screen.focus({ preventScroll: true });
