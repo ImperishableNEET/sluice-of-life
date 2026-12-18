@@ -198,3 +198,7 @@ Mesen --enableStdout --testRunner src/test_route.lua release/sluice-of-life-mmc5
 ```
 
 The route test uses controller inputs to play through the six lamps, exit and restart. Both emulators measure completed viewport presentations per emulated second. The benchmark does not count repeated TV refreshes as new views.
+
+## License
+
+The original work by ImperishableNEET in this repository is available under the [MIT License](LICENSE). Third-party components and data retain their own licenses. See the [JSNES license](web/vendor/JSNES-LICENSE.txt).
