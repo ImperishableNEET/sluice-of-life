@@ -1,25 +1,49 @@
 // Experimental cartridge. A second 6502-compatible processor, separate
 // program SRAM, vector ROM, column DMA and banked background tile RAM.
 function installFX(nes,rom,width,ratio=6) {
+  const adaptive=width==="adaptive";
+  if(adaptive) width=96;
   if (![32,48,64,96,128,192,256].includes(width)) throw Error("Unsupported width");
   const host=nes.cpu, mapper=nes.mmap;
   const cpu=Object.create(host), ram=new Uint8Array(65536);
   ram.set(rom.subarray(16,8208),0x8000);
   ram.set(rom.subarray(49168,65552),0xc000);
   const entry=rom[32784]+256*rom[32785], end=rom[32786]+256*rom[32787];
-  const vectors=new Uint8Array(64*width*4);
-  for(let h=0;h<64;h++){
-    const a=h*Math.PI/32,c=Math.cos(a),s=Math.sin(a);
-    for(let x=0;x<width;x++){
-      const u=.8*((2*x+1)/width-1);
-      const dx=Math.round((c-s*u)*1966.08),dy=Math.round((s+c*u)*1966.08);
-      vectors.set([dx,dx>>8,dy,dy>>8],4*(h*width+x));
+  function directionROM(width) {
+    const vectors=new Uint8Array(64*width*4);
+    for(let h=0;h<64;h++){
+      const a=h*Math.PI/32,c=Math.cos(a),s=Math.sin(a);
+      for(let x=0;x<width;x++){
+        const u=.8*((2*x+1)/width-1);
+        const dx=Math.round((c-s*u)*1966.08),dy=Math.round((s+c*u)*1966.08);
+        vectors.set([dx,dx>>8,dy,dy>>8],4*(h*width+x));
+      }
     }
+    return vectors;
   }
-  ram[0x5605]=width&255;
-  ram[0x5606]=Math.round(width*7/16);
-  ram[0x5607]=Math.round(width*9/16);
-  const samples=new Uint8Array(32*width);
+  const tables=new Map((adaptive?[64,96,128]:[width]).map(n=>[n,directionROM(n)]));
+  let vectors, next=width, streak=0, lastFlip=-Infinity;
+  function selectWidth(){
+    width=next;
+    vectors=tables.get(width);
+    mapper.fxWidth=width;
+    ram[0x5605]=width&255;
+    ram[0x5606]=Math.round(width*7/16);
+    ram[0x5607]=Math.round(width*9/16);
+  }
+  const samples=new Uint8Array(32*(adaptive?128:width));
+  // Timings are in host clocks. Reserve time for the mailbox, NMI and game.
+  // Predict the next tier from ray cost, excluding fixed tile conversion.
+  function govern(cost){
+    const higher=width+32;
+    const predicted=2816+(cost-2816)*higher/width;
+    if(cost>53000 && width>64){
+      next=width-32;
+      streak=0;
+    } else if(width<128 && predicted<49500){
+      if(++streak>=4){ next=higher; streak=0; }
+    } else streak=0;
+  }
   cpu.mem=ram;
   cpu.resetPending=cpu.prevNeedNmi=cpu.prevRunIrq=false;
   cpu.read=function(a){
@@ -71,6 +95,7 @@ function installFX(nes,rom,width,ratio=6) {
     cpu.cycles+=512*(16+16+1); // sample reads, pattern bytes, palette
   }
   function start(){
+    selectWidth();
     cpu.REG_PC=entry;cpu.REG_SP=255;cpu.cycles=0;
     while(cpu.REG_PC!==end){
       cpu.emulate();
@@ -78,19 +103,26 @@ function installFX(nes,rom,width,ratio=6) {
     }
     back=banks.find(b=>b!==front&&b!==pending);
     raster(back);
-    ready=host.cycles+Math.ceil(cpu.cycles/ratio);
+    const cost=Math.ceil(cpu.cycles/ratio);
+    ready=host.cycles+cost;
+    back.width=width;
+    if(adaptive){
+      govern(cost);
+      // Wait past the first vblank after a swap, even for very short jobs.
+      ready=Math.max(ready,lastFlip+30000);
+    }
   }
   const write=mapper.write.bind(mapper),load=mapper.load.bind(mapper);
   mapper.write=(a,v)=>{
     if(a>=0x5500&&a<0x5600) ram[a&255]=v;
     else if(a===0x5400) start();
-    else if(a===0x5402){front=pending;pending=null;}
+    else if(a===0x5402){front=pending;pending=null;lastFlip=host.cycles;mapper.fxVisible=front.width;}
     else if(a===0x5403) pending=back;
     else write(a,v);
   };
   mapper.load=a=>{
     if(a===0x5401){
-      if(host.cycles<ready)return 1;
+      if(host.cycles<ready || (adaptive && (pending || host.cycles-lastFlip<30000)))return 1;
       return 0;
     }
     if(a>=0x5500&&a<0x5600)return ram[a&255];

@@ -6,14 +6,15 @@ const status = document.querySelector("#status");
 const edition = new URLSearchParams(location.search).get("edition");
 const fx = edition === "fx";
 const requested = Number(new URLSearchParams(location.search).get("columns"));
-const width = [32,48,64,96,128,192,256].includes(requested) ? requested : 96;
+const adaptiveFX = fx && new URLSearchParams(location.search).get("columns") === "adaptive";
+const width = adaptiveFX ? "adaptive" : [32,48,64,96,128,192,256].includes(requested) ? requested : 96;
 const experiment = edition === "packer" || fx;
 const enhanced = edition === "mmc5" || experiment;
 const romUrl = fx ? "web/fx.bin" : experiment ? "web/experimental-packer.bin?v=955baad584e9" : enhanced
   ? "release/sluice-of-life-mmc5.nes?v=d99f418a5097"
   : "release/sluice-of-life.nes?v=96df2f5bc0f6";
 if (enhanced) {
-  document.querySelector("#edition").textContent = fx ? "FX simulation · " + width + " rays" : experiment ? "Tile packer simulation" : "MMC5";
+  document.querySelector("#edition").textContent = adaptiveFX ? "Adaptive FX · 30 FPS target" : fx ? "FX simulation · " + width + " rays" : experiment ? "Tile packer simulation" : "MMC5";
   document.querySelector("#switch").href = "./";
   document.querySelector("#switch").textContent = "Play original MMC3 edition";
   if (!experiment) document.querySelector("#download").href = romUrl;
@@ -58,6 +59,11 @@ const runHints = [
 function showCheckpoint() {
   if (!running) return;
   const mem = player.nes.cpu.mem;
+  if (adaptiveFX && player.nes.mmap.fxVisible) {
+    const label = document.querySelector("#edition");
+    const text = "Adaptive FX · " + player.nes.mmap.fxVisible + " rays";
+    if (label.textContent !== text) label.textContent = text;
+  }
   const complete = mem[0xd1];
   const run = mem[0xd6];
   const next = document.querySelector('[data-button="SELECT"]');

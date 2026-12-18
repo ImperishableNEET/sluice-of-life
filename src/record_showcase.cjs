@@ -53,7 +53,8 @@ async function run() {
   nes.loadROM(rom);
   const packer = process.env.SLUICE_PACKER === "1";
   if (packer) require("../web/packer.js")(nes);
-  const fx=Number(process.env.SLUICE_FX||0);
+  const dynamic=process.env.SLUICE_FX==="adaptive";
+  const fx=dynamic?"adaptive":Number(process.env.SLUICE_FX||0);
   if(fx) require("../web/fx.js")(nes,rom,fx);
   const cpu=nes.cpu;
   let mem=cpu.mem;
@@ -62,7 +63,7 @@ async function run() {
     aim:mem[0x10], lift:mem[0x1b], liftTarget:mem[0x48], liftDrone:mem[0x0f],
     shutter:mem[0x19], gate:mem[0x56], gateTarget:mem[0x57], mirrorDrone:mem[0x6c],
     reflected:mem[0x73], direct:mem[0x72], cast:mem[0xae],
-    columns:fx|| (adaptive?(mem[0xb4]?48:32):format==="middle"?48:format==="classic"?32:64)
+    columns:dynamic?nes.mmap.fxWidth:fx|| (adaptive?(mem[0xb4]?48:32):format==="middle"?48:format==="classic"?32:64)
   });
   let timings=[];
   let drawStart;
@@ -85,6 +86,7 @@ async function run() {
     if (address===0x40 && value>0 && mem[0x40]===0) queued=timings.at(-1);
     if (address===0x46 && value!==mem[0x46] && queued) {
       queued.presentedAt=this.cycles;
+      if(dynamic) assert.equal(queued.columns,nes.mmap.fxVisible);
       visibleColumns=queued.columns;
       queued=undefined;
     }
@@ -142,7 +144,7 @@ async function run() {
       timings=[];
       tick(210);
       const samples=timings.slice(2,-2);
-      assert(samples.length>=8 && samples.every(v=>v.x===pose.x&&v.y===pose.y&&v.heading===pose.heading&&v.columns===(fx||32)));
+      assert(samples.length>=8 && samples.every(v=>v.x===pose.x&&v.y===pose.y&&v.heading===pose.heading&&(dynamic?[64,96,128].includes(v.columns):v.columns===(fx||32))));
       const times=samples.map(v=>v.presentedAt).filter(Number.isFinite);
       const period=(times.at(-1)-times[0])/(times.length-1);
       const rate=Number((1789773/period).toFixed(2));
@@ -168,11 +170,12 @@ async function run() {
       assert(samples.every((v)=>v.x===start.x&&v.y===start.y&&v.heading===start.heading&&
         v.cast===mode&&v.gate===start.gate&&v.shutter===start.shutter&&v.floor===start.floor));
       const endTimes=samples.map((v)=>v.presentedAt).filter(Number.isFinite);
+      if(dynamic) assert.equal(endTimes.length,samples.length);
       const avg=(k)=>samples.reduce((sum,v)=>sum+v[k],0)/samples.length;
       const period=(endTimes.at(-1)-endTimes[0])/(endTimes.length-1);
       const method=fx?"fx"+fx:adaptive?"adaptive32-48":format==="middle"?"fixed48":
         format==="classic"?"classic32":mode?"fixed":"boundary";
-      const framesByColumns=Object.fromEntries((fx?[fx]:[32,48,64]).map((width)=>
+      const framesByColumns=Object.fromEntries((dynamic?[64,96,128]:fx?[fx]:[32,48,64]).map((width)=>
         [width,samples.filter(v=>v.columns===width).length]));
       console.log(name,method,(1789773/period).toFixed(2),framesByColumns);
       measurements.push({name, mode:method, pose:start, n:samples.length, framesByColumns,

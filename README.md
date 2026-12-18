@@ -38,6 +38,25 @@ Both JSNES captures start together and run at native speed. The comparison uses 
 
 ### FX cartridge simulation
 
+**[Play adaptive FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive)** · [Watch the 26-second run with active column count](media/fx-adaptive.mp4) · [Eight-pose benchmark](benchmarks/fx-adaptive.json)
+
+Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 columns, steps down after an expensive view and steps up after four consecutive views with enough estimated time for the next width. The simulation uses the same 10.74 MHz chip as the fixed versions, with three direction tables totaling 72 KiB. The video highlights the width of the displayed view.
+
+| Pose | Columns | Fresh views/s |
+| --- | ---: | ---: |
+| Spillway head | 64 | 26.59 |
+| Under the bridge | 96 | 30.05 |
+| On the bridge | 64 | 24.53 |
+| Floodgate shut | 128 | 30.05 |
+| Floodgate open | 64 | 30.05 |
+| Mirror and reflected drone | 64 | 30.05 |
+| Lift at the upper dock | 96 | 30.05 |
+| Window shutter | 64 | 30.05 |
+
+The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
+
+#### Fixed widths
+
 [Play at 96 columns](https://imperishableneet.github.io/sluice-of-life/?edition=fx) · [Compare three widths](media/fx-comparison.mp4) · [96-column run](media/fx-96.mp4) · [256-column run](media/fx-256.mp4)
 
 What if a late NES cartridge ran the whole ray tracer? A second programmable CPU executes the game's renderer, including the bridge, gate, reflected rays and shot checks. The NES handles input, game logic, sound, HUD and frame swaps.

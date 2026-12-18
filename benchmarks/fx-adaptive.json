@@ -1,0 +1,323 @@
+{
+  "emulator": "JSNES 3.1.0 with FX extension",
+  "targetFPS": 30,
+  "chipHz": 10738638,
+  "meanFPS": 28.93,
+  "poses": [
+    {
+      "name": "Spillway head",
+      "mode": "fxadaptive",
+      "pose": {
+        "chapter": 0,
+        "x": 181,
+        "y": 28,
+        "heading": 16,
+        "floor": 40,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 64
+      },
+      "n": 120,
+      "framesByColumns": {
+        "64": 120,
+        "96": 0,
+        "128": 0
+      },
+      "coreWindowCycles": 64362,
+      "raySamples": 751,
+      "viewsPerSecond": 26.59
+    },
+    {
+      "name": "Under the bridge",
+      "mode": "fxadaptive",
+      "pose": {
+        "chapter": 0,
+        "x": 181,
+        "y": 73,
+        "heading": 16,
+        "floor": 18,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 96
+      },
+      "n": 136,
+      "framesByColumns": {
+        "64": 0,
+        "96": 136,
+        "128": 0
+      },
+      "coreWindowCycles": 56717,
+      "raySamples": 493,
+      "viewsPerSecond": 30.05
+    },
+    {
+      "name": "On the bridge",
+      "mode": "fxadaptive",
+      "pose": {
+        "chapter": 0,
+        "x": 181,
+        "y": 73,
+        "heading": 32,
+        "floor": 72,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 12,
+        "gateTarget": 12,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 64
+      },
+      "n": 110,
+      "framesByColumns": {
+        "64": 110,
+        "96": 0,
+        "128": 0
+      },
+      "coreWindowCycles": 70012,
+      "raySamples": 848,
+      "viewsPerSecond": 24.53
+    },
+    {
+      "name": "Floodgate shut",
+      "mode": "fxadaptive",
+      "pose": {
+        "chapter": 1,
+        "x": 181,
+        "y": 85,
+        "heading": 16,
+        "floor": 10,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 128
+      },
+      "n": 136,
+      "framesByColumns": {
+        "64": 0,
+        "96": 0,
+        "128": 136
+      },
+      "coreWindowCycles": 56642,
+      "raySamples": 384,
+      "viewsPerSecond": 30.05
+    },
+    {
+      "name": "Floodgate open",
+      "mode": "fxadaptive",
+      "pose": {
+        "chapter": 1,
+        "x": 181,
+        "y": 88,
+        "heading": 16,
+        "floor": 8,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 12,
+        "gateTarget": 12,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 64
+      },
+      "n": 136,
+      "framesByColumns": {
+        "64": 136,
+        "96": 0,
+        "128": 0
+      },
+      "coreWindowCycles": 56637,
+      "raySamples": 374,
+      "viewsPerSecond": 30.05
+    },
+    {
+      "name": "Mirror and reflected drone",
+      "mode": "fxadaptive",
+      "pose": {
+        "chapter": 2,
+        "x": 146,
+        "y": 89,
+        "heading": 16,
+        "floor": 8,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 8,
+        "direct": 0,
+        "cast": 0,
+        "columns": 64
+      },
+      "n": 136,
+      "framesByColumns": {
+        "64": 136,
+        "96": 0,
+        "128": 0
+      },
+      "coreWindowCycles": 56675,
+      "raySamples": 387,
+      "viewsPerSecond": 30.05
+    },
+    {
+      "name": "Lift at the upper dock",
+      "mode": "fxadaptive",
+      "pose": {
+        "chapter": 3,
+        "x": 56,
+        "y": 69,
+        "heading": 16,
+        "floor": 40,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 96
+      },
+      "n": 136,
+      "framesByColumns": {
+        "64": 0,
+        "96": 136,
+        "128": 0
+      },
+      "coreWindowCycles": 56642,
+      "raySamples": 429,
+      "viewsPerSecond": 30.05
+    },
+    {
+      "name": "Window shutter",
+      "mode": "fxadaptive",
+      "pose": {
+        "chapter": 4,
+        "x": 119,
+        "y": 90,
+        "heading": 32,
+        "floor": 0,
+        "aim": 0,
+        "lift": 5,
+        "liftTarget": 5,
+        "liftDrone": 0,
+        "shutter": 9,
+        "gate": 0,
+        "gateTarget": 0,
+        "mirrorDrone": 0,
+        "reflected": 0,
+        "direct": 0,
+        "cast": 0,
+        "columns": 64
+      },
+      "n": 136,
+      "framesByColumns": {
+        "64": 136,
+        "96": 0,
+        "128": 0
+      },
+      "coreWindowCycles": 56668,
+      "raySamples": 583,
+      "viewsPerSecond": 30.05
+    }
+  ],
+  "videoFrames": 1563,
+  "videoModeChanges": [
+    {
+      "frame": 70,
+      "columns": 64
+    },
+    {
+      "frame": 176,
+      "columns": 96
+    },
+    {
+      "frame": 248,
+      "columns": 64
+    },
+    {
+      "frame": 531,
+      "columns": 128
+    },
+    {
+      "frame": 612,
+      "columns": 96
+    },
+    {
+      "frame": 644,
+      "columns": 64
+    },
+    {
+      "frame": 704,
+      "columns": 96
+    },
+    {
+      "frame": 718,
+      "columns": 128
+    },
+    {
+      "frame": 753,
+      "columns": 64
+    },
+    {
+      "frame": 1094,
+      "columns": 96
+    },
+    {
+      "frame": 1250,
+      "columns": 64
+    },
+    {
+      "frame": 1294,
+      "columns": 96
+    },
+    {
+      "frame": 1302,
+      "columns": 128
+    },
+    {
+      "frame": 1341,
+      "columns": 64
+    }
+  ]
+}
