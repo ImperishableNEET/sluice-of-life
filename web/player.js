@@ -167,6 +167,34 @@ function fail() {
   status.textContent = "The emulator stopped. Restart to try again.";
 }
 
+// JSNES 3.1 can generate frames from audio underruns without painting them.
+// Use one clock for both emulation and display, even in embedded browsers.
+function installFrameClock(browser) {
+  const timer = browser._frameTimer;
+  browser._speakers.onBufferUnderrun = null;
+  let interval;
+  const period = 1000 / 60.098;
+  timer.stop = () => {
+    timer.running = false;
+    clearInterval(interval);
+  };
+  timer.start = () => {
+    timer.stop();
+    timer.running = true;
+    let next = performance.now();
+    interval = setInterval(() => {
+      const now = performance.now();
+      if (now < next) return;
+      next = Math.max(next, now - 2 * period);
+      while (timer.running && next <= now) {
+        timer.onGenerateFrame();
+        next += period;
+      }
+      if (timer.running) timer.onWriteFrame();
+    }, 8);
+  };
+}
+
 function boot(startImmediately) {
   if (!rom) {
     preload();
@@ -176,6 +204,7 @@ function boot(startImmediately) {
     releaseAll();
     player?.destroy();
     player = new jsnes.Browser({ container: screen, onError: fail });
+    installFrameClock(player);
     const keyboard = player.keyboard;
     document.removeEventListener("keydown", keyboard.handleKeyDown);
     document.removeEventListener("keyup", keyboard.handleKeyUp);
@@ -262,7 +291,8 @@ document.addEventListener("keydown", (event) => {
     togglePause();
     return;
   }
-  if (!Object.hasOwn(keys, event.code) || event.target.closest?.("a, button")) return;
+  if (!Object.hasOwn(keys, event.code)) return;
+  if (event.target.closest?.("a, button") && ["Space", "Enter"].includes(event.code)) return;
   if (player && !running && !event.repeat) togglePause();
   if (!running) return;
   event.preventDefault();
