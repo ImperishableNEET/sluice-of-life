@@ -23,11 +23,21 @@ const romUrl = fx ? fxPath : experiment ? "web/experimental-packer.bin?v=955baad
 if (enhanced) {
   document.querySelector("#edition").textContent = adaptiveFX ? "Adaptive FX · 30 FPS target" : fx ? "FX simulation · " + width + " rays" : experiment ? "Tile packer simulation" : "MMC5";
   if (fx && fxLabel) document.querySelector("#edition").textContent += " · " + fxLabel;
-  document.querySelector("#switch").href = "./";
-  document.querySelector("#switch").textContent = "Play original MMC3 edition";
+
   if (!experiment) document.querySelector("#download").href = romUrl;
   else document.querySelector("#download").href = "release/sluice-of-life-mmc5.nes";
   document.querySelector("#download").textContent = "Download MMC5 ROM";
+}
+const currentEdition = enhanced ? edition : "mmc3";
+const editionLink = document.querySelector(`[data-edition="${currentEdition}"]`);
+editionLink.setAttribute("aria-current", "page");
+if (enhanced) {
+  const reel = document.querySelector("#reel");
+  if (fx) reel.hidden = true;
+  else {
+    reel.href = experiment ? "media/packer-simulation.mp4" : "media/mmc5.mp4";
+    reel.textContent = experiment ? "Watch the tile packer reel" : "Watch the MMC5 reel";
+  }
 }
 let rom;
 let player;
@@ -92,7 +102,7 @@ async function preload() {
     const response = await fetch(romUrl);
     if (!response.ok) throw new Error("ROM download failed");
     rom = new Uint8Array(await response.arrayBuffer());
-    play.textContent = experiment ? "Play chip simulation" : "Play Sluice of Life";
+    play.textContent = "Play with sound";
     status.textContent = "Keyboard, gamepad, or on-screen controls.";
   } catch {
     play.textContent = "Retry";
@@ -198,7 +208,7 @@ pause.addEventListener("click", () => {
 
 const keys = {
   ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
-  KeyN: "SELECT", KeyX: "B", KeyZ: "A", Enter: "START"
+  KeyN: "SELECT", Space: "B", KeyX: "B", KeyZ: "A", Enter: "START"
 };
 document.addEventListener("keydown", (event) => {
   if (!running || !Object.hasOwn(keys, event.code) || event.ctrlKey ||

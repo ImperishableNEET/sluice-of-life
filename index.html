@@ -13,7 +13,7 @@
   <script defer src="web/vendor/jsnes-3.1.0.min.js"></script>
   <script defer src="web/packer.js"></script>
   <script defer src="web/fx.js?v=3"></script>
-  <script defer src="web/player.js?v=fx3"></script>
+  <script defer src="web/player.js?v=controls1"></script>
 </head>
 <body>
   <main>
@@ -52,16 +52,20 @@
         <h2>Controls</h2>
         <dl>
           <div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move and turn</dd></div>
-          <div><dt><kbd>X</kbd></dt><dd>Fire</dd></div>
+          <div><dt><kbd>Space</kbd> / <kbd>X</kbd></dt><dd>Fire</dd></div>
           <div><dt><kbd>Z</kbd></dt><dd>Use nearby machinery</dd></div>
           <div><dt><kbd>Enter</kbd></dt><dd>Start game / restart or retry</dd></div>
           <div><dt><kbd>N</kbd></dt><dd>Scene Select / next scene</dd></div>
         </dl>
         <p class="detail">Open the floodgate and light all six lamps. Use Scenes at the title to jump to an encounter.</p>
         <nav aria-label="Project links">
-          <a id="switch" href="?edition=mmc5">Play textured MMC5 edition</a>
+          <a data-edition="mmc3" href="./">Original MMC3</a>
+          <a data-edition="mmc5" href="?edition=mmc5">Textured MMC5</a>
+          <a data-edition="packer" href="?edition=packer">Tile packer simulation</a>
+          <a data-edition="fx" href="?edition=fx&amp;columns=adaptive&amp;detail=both">Adaptive textured FX simulation</a>
           <a id="download" href="release/sluice-of-life.nes" download>Download NES ROM</a>
-          <a href="media/mirror-first.mp4">Watch the MMC3 reel</a>
+          <a id="reel" href="media/mirror-first.mp4">Watch the MMC3 reel</a>
+          <a href="media/sluice-of-life-fx.mp4">Watch the FX showcase</a>
           <a href="https://github.com/ImperishableNEET/sluice-of-life">Source on GitHub</a>
         </nav>
       </aside>
