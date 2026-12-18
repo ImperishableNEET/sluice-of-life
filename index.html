@@ -9,11 +9,11 @@
   <meta property="og:image" content="https://imperishableneet.github.io/sluice-of-life/media/controls.png">
   <meta name="theme-color" content="#0b1220">
   <title>Sluice of Life</title>
-  <link rel="stylesheet" href="web/player.css?v=96df2f5bc0f6">
+  <link rel="stylesheet" href="web/player.css?v=controls2">
   <script defer src="web/vendor/jsnes-3.1.0.min.js"></script>
   <script defer src="web/packer.js"></script>
   <script defer src="web/fx.js?v=3"></script>
-  <script defer src="web/player.js?v=controls1"></script>
+  <script defer src="web/player.js?v=controls2"></script>
 </head>
 <body>
   <main>
@@ -31,6 +31,8 @@
         </div>
         <div class="player-tools">
           <button id="pause" type="button" disabled>Pause</button>
+          <button id="mute" type="button" disabled>Mute</button>
+          <button id="reset" type="button" disabled>Reset</button>
           <p id="status" role="status">Loading the credited NES ROM.</p>
         </div>
         <div class="controller" aria-label="On-screen controller">
@@ -43,7 +45,7 @@
           <div class="actions">
             <button type="button" data-button="A">Use</button>
             <button type="button" data-button="B">Fire</button>
-            <button type="button" data-button="START">Start</button>
+            <button type="button" data-button="START">Start run</button>
             <button type="button" data-button="SELECT">Scenes</button>
           </div>
         </div>
@@ -54,7 +56,8 @@
           <div><dt><kbd>↑</kbd> <kbd>↓</kbd> <kbd>←</kbd> <kbd>→</kbd></dt><dd>Move and turn</dd></div>
           <div><dt><kbd>Space</kbd> / <kbd>X</kbd></dt><dd>Fire</dd></div>
           <div><dt><kbd>Z</kbd></dt><dd>Use nearby machinery</dd></div>
-          <div><dt><kbd>Enter</kbd></dt><dd>Start game / restart or retry</dd></div>
+          <div><dt><kbd>Enter</kbd></dt><dd>Start run / retry</dd></div>
+          <div><dt><kbd>Esc</kbd></dt><dd>Pause or resume</dd></div>
           <div><dt><kbd>N</kbd></dt><dd>Scene Select / next scene</dd></div>
         </dl>
         <p class="detail">Open the floodgate and light all six lamps. Use Scenes at the title to jump to an encounter.</p>

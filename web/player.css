@@ -17,8 +17,8 @@ button { background: #17273a; border: 1px solid #44617a; color: var(--fg); borde
 button:disabled { opacity: .65; cursor: default; }
 button.accent { padding: .75rem 1.25rem; background: var(--accent); border-color: var(--accent); color: #071923; font-weight: 750; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
-.player-tools { display: flex; align-items: center; gap: 12px; margin-top: 12px; }
-#status { margin: 0; color: var(--muted); font-size: .9rem; }
+.player-tools { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; margin-top: 12px; }
+#status { flex-basis: 100%; margin: 0; color: var(--muted); font-size: .9rem; }
 .controller { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
 .controller button { min-width: 42px; min-height: 42px; touch-action: none; user-select: none; }
 .controller button[data-held] { background: var(--accent); color: var(--bg); }

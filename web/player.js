@@ -2,6 +2,9 @@ const screen = document.querySelector("#screen");
 const cover = document.querySelector("#cover");
 const play = document.querySelector("#play");
 const pause = document.querySelector("#pause");
+const mute = document.querySelector("#mute");
+const reset = document.querySelector("#reset");
+const startRun = document.querySelector('[data-button="START"]');
 const status = document.querySelector("#status");
 const edition = new URLSearchParams(location.search).get("edition");
 const fx = edition === "fx";
@@ -42,6 +45,8 @@ if (enhanced) {
 let rom;
 let player;
 let running = false;
+let muted = false;
+const bootStart = Symbol("start-on-boot");
 const held = new Map();
 let frames = 0;
 const pendingRelease = new Set();
@@ -86,11 +91,12 @@ function showCheckpoint() {
   const run = mem[0xd6];
   const next = document.querySelector('[data-button="SELECT"]');
   next.disabled = Boolean(run);
+  startRun.textContent = mem[0xcb] === 2 ? "Retry" : "Start run";
   const message = mem[0xcb] === 2
     ? complete === 63 ? (run && !mem[0xda] ? "All six lamps are lit. Walk through the opening at the foot of the stairs." : "All six goals complete.")
-    : complete & (1 << mem[0xa8]) ? "Lamp lit. Press N or tap Scenes for the next scene."
+    : !run && complete & (1 << mem[0xa8]) ? "Lamp lit. Press N or tap Scenes for the next scene."
     : (run ? runHints : hints)[mem[0xa8]] || "Playing."
-    : "Enter or Start to play. N or Scenes to pick an encounter.";
+    : "Press Enter or Start run. To try a single encounter, press N or tap Scenes.";
   if (status.textContent !== message) status.textContent = message;
 }
 setInterval(showCheckpoint, 150);
@@ -153,27 +159,38 @@ function fail() {
   player = undefined;
   running = false;
   cover.hidden = false;
-  pause.disabled = true;
+  pause.disabled = mute.disabled = reset.disabled = true;
   play.textContent = "Restart player";
   status.textContent = "The emulator stopped. Restart to try again.";
 }
 
-play.addEventListener("click", () => {
+function boot(startImmediately) {
   if (!rom) {
     preload();
     return;
   }
   try {
+    releaseAll();
+    player?.destroy();
     player = new jsnes.Browser({ container: screen, onError: fail });
     const keyboard = player.keyboard;
     document.removeEventListener("keydown", keyboard.handleKeyDown);
     document.removeEventListener("keyup", keyboard.handleKeyUp);
     document.removeEventListener("keypress", keyboard.handleKeyPress);
     const nes = player.nes;
+    const emitSample = nes.opts.onAudioSample;
+    nes.opts.onAudioSample = (left, right) =>
+      emitSample(muted ? 0 : left, muted ? 0 : right);
     const frame = nes.frame.bind(nes);
+    let autoStart = startImmediately;
     nes.frame = () => {
       frame();
       frames++;
+      if (autoStart && nes.cpu.mem[0xcb] === 1) {
+        autoStart = false;
+        hold(bootStart, buttonsFor("START"));
+        endTap(bootStart);
+      }
       for (const source of pendingRelease) endTap(source);
     };
     player.loadROM(rom);
@@ -181,22 +198,30 @@ play.addEventListener("click", () => {
     else if (experiment) installPacker(nes);
     running = true;
     cover.hidden = true;
-    pause.disabled = false;
+    pause.disabled = mute.disabled = reset.disabled = false;
     pause.textContent = "Pause";
     showCheckpoint();
     screen.focus({ preventScroll: true });
   } catch {
     fail();
   }
+}
+play.addEventListener("click", () => boot(true));
+reset.addEventListener("click", () => boot(false));
+mute.addEventListener("click", () => {
+  muted = !muted;
+  mute.textContent = muted ? "Unmute" : "Mute";
+  screen.focus({ preventScroll: true });
 });
 
-pause.addEventListener("click", () => {
+function togglePause() {
+  if (!player) return;
   if (running) {
     releaseAll();
     player.stop();
     running = false;
     pause.textContent = "Resume";
-    status.textContent = "Paused.";
+    status.textContent = "Paused. Choose Resume or press Esc to continue.";
   } else {
     player.start();
     running = true;
@@ -204,13 +229,19 @@ pause.addEventListener("click", () => {
     showCheckpoint();
     screen.focus({ preventScroll: true });
   }
-});
+}
+pause.addEventListener("click", togglePause);
 
 const keys = {
   ArrowUp: "UP", ArrowDown: "DOWN", ArrowLeft: "LEFT", ArrowRight: "RIGHT",
   KeyN: "SELECT", Space: "B", KeyX: "B", KeyZ: "A", Enter: "START"
 };
 document.addEventListener("keydown", (event) => {
+  if (player && event.code === "Escape" && !event.repeat) {
+    event.preventDefault();
+    togglePause();
+    return;
+  }
   if (!running || !Object.hasOwn(keys, event.code) || event.ctrlKey ||
       event.altKey || event.metaKey || event.target.closest?.("a, button")) return;
   event.preventDefault();
