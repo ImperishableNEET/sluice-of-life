@@ -27,6 +27,9 @@ def textured(s,rows):
     from pathlib import Path
     # Retain the game's wall-normal test, and run the span routine before
     # the usual trim, drone, mirror and bridge occlusion passes.
+    # At the draw limit, the textured path still needs to fill the
+    # remaining opening. Keep its normal face selection there.
+    s=s.replace("  LDA #$02\n  LDX $29\n  CPX $BE\n  BCS @shade_wall_distance\n", "", 1)
     a=s.index('  TAY\n',s.index('paint_gate:'))
     b=s.index('gate_column_done:',a)
     s=s[:a]+'  JSR @uv_gate\n'+s[b:]
@@ -38,8 +41,6 @@ def textured(s,rows):
   JMP @finish
 wall_y:
   JSR @uv_y
-  JMP @finish
-shade_wall_distance:
   JMP @finish
 '''+s[b:]
     return s+'\n'+Path(__file__).with_name('uv.asm').read_text().replace('@horizon',f'${20*rows//32:02X}')
@@ -87,3 +88,30 @@ def install_tables(prg,rows):
                 return min(15,min(((p-1-i if neg else i-p)&255) for p in planes))
             put(0xbc00+512*axis+256*neg,(dist(i) for i in range(256)))
     return bytes(rom)
+
+def skip_hidden(source):
+    from pathlib import Path
+    # The first visible slab goes through the usual clipping and trim path.
+    # Only subsequent points can use the covered-floor loop.
+    # The FX CPU executes from private writable SRAM. Select the branch
+    # target once per view so other rooms pay no per-sample dispatch cost.
+    source = source.replace("fx_entry:\n", """fx_entry:
+  LDA #<@ray_step
+  LDX #>@ray_step
+  LDY $03
+  CPY #$48
+  BNE @set_deck_target
+  LDA #<@deck_run
+  LDX #>@deck_run
+set_deck_target:
+  STA @deck_low
+  STX @deck_high
+""", 1)
+    source = source.replace("continue_ray:\n  JMP @ray_step", """continue_ray:
+  .byte $4C
+deck_low:
+  .byte $00
+deck_high:
+  .byte $00""", 1)
+    source = source.replace("  INC $AC\n  BNE @classic_ray_point", "count_sample:\n  INC $AC\n  BNE @classic_ray_point", 1)
+    return source + "\n" + Path(__file__).with_name("fx_skip.asm").read_text()

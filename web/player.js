@@ -17,12 +17,13 @@ const detail = new URLSearchParams(location.search).get("detail");
 const variants = new Map([
   ["64", ["web/fx-64.bin", "64 rows"]],
   ["uv", ["web/fx-uv.bin", "32 rows + textures"]],
+  ["skip", ["web/fx-skip.bin", "64 rows + textures + deck skip"]],
   ["both", ["web/fx-both.bin", "64 rows + textures"]]
 ]);
 const [fxPath, fxLabel] = variants.get(detail) || ["web/fx.bin", ""];
-const romUrl = fx ? fxPath : experiment ? "web/experimental-packer.bin?v=955baad584e9" : enhanced
-  ? "release/sluice-of-life-mmc5.nes?v=d99f418a5097"
-  : "release/sluice-of-life.nes?v=96df2f5bc0f6";
+const romUrl = fx ? fxPath + "?v=shade1" : experiment ? "web/experimental-packer.bin?v=d29188d349f4" : enhanced
+  ? "release/sluice-of-life-mmc5.nes?v=88fc5c9172da"
+  : "release/sluice-of-life.nes?v=94704c4a1f53";
 if (enhanced) {
   document.querySelector("#edition").textContent = adaptiveFX ? "Adaptive FX · 30 FPS target" : fx ? "FX simulation · " + width + " rays" : experiment ? "Tile packer simulation" : "MMC5";
   if (fx && fxLabel) document.querySelector("#edition").textContent += " · " + fxLabel;

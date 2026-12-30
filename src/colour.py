@@ -112,8 +112,8 @@ def colour_source(source):
   CMP $2B
   BEQ @finish
   LDA #2
-  LDX $31
-  CPX $C2
+  LDX $29
+  CPX $BE
   BCS @shade_wall_distance
   LDA $20
   PHA
@@ -132,8 +132,8 @@ def colour_source(source):
   BNE @shade_wall_distance
   LDA #3
 shade_wall_distance:
-  LDX $31
-  CPX #16
+  LDX $29
+  CPX #$90
   BCC @wall_position
   SEC
   SBC #1

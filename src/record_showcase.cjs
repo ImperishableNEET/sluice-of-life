@@ -65,6 +65,9 @@ async function run() {
     reflected:mem[0x73], direct:mem[0x72], cast:mem[0xae],
     columns:dynamic?nes.mmap.fxWidth:fx|| (adaptive?(mem[0xb4]?48:32):format==="middle"?48:format==="classic"?32:64)
   });
+  const crossing=[];
+  let crossingActive=false;
+  let crossingStart;
   let timings=[];
   let drawStart;
   let visibleColumns=32;
@@ -87,6 +90,9 @@ async function run() {
     if (address===0x46 && value!==mem[0x46] && queued) {
       queued.presentedAt=this.cycles;
       if(dynamic) assert.equal(queued.columns,nes.mmap.fxVisible);
+      if(crossingActive && queued.heading===32 && queued.floor===72 && queued.x<=211 && queued.x>=181){
+        crossing.push({...queued,frame:frames});
+      }
       visibleColumns=queued.columns;
       queued=undefined;
     }
@@ -219,7 +225,10 @@ async function run() {
   move((s)=>s.y<=73);
   rotate("LEFT",32);
   mark("05-bridge-deck",20);
+  crossingActive=dynamic;
+  if (crossingActive) crossingStart=cpu.cycles;
   move((s)=>s.x<=181);
+  crossingActive=false;
   let above=state();
   assert.deepEqual([above.x,above.y,above.floor],[181,73,72]);
   checkGoals(1);
@@ -451,7 +460,7 @@ async function run() {
   audio.forEach((value,i)=>pcm.writeInt16LE(value,i*2));
   fs.writeFileSync(path.join(folder,"audio.s16"),pcm);
   fs.writeFileSync(path.join(folder,"showcase.json"),JSON.stringify({
-    frames, marks, measurements, displayedModes, distanceTest, foley, clockHz:1789773
+    frames, marks, crossing, crossingStart, measurements, displayedModes, distanceTest, foley, clockHz:1789773
   },null,2));
   console.table(measurements.map(({name,mode,coreWindowCycles,raySamples,viewsPerSecond})=>
     ({name,mode,coreWindowCycles,raySamples,viewsPerSecond})));

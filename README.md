@@ -55,6 +55,25 @@ Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 colum
 
 The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
 
+#### Distance shading and hidden floors
+
+[Watch the comparison](media/fx-hidden.mp4) · [Play the shaded renderer](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=both) · [Try the experimental skip](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=skip) · [Measurements](benchmarks/fx-hidden.json)
+
+The projection page now drives the distance band. Masonry darkens after the sixteenth ray step, while steel retains its material colors. The experimental 64-row FX build chooses a separate loop on the bridge deck. It bypasses BSP classification and floor painting for covered samples, keeping the clipping edges, stripe and ceiling accurate. It returns to the normal tracer when a ray leaves the safe region.
+
+| Adaptive textured FX | Shaded | Hidden floor skip |
+| --- | ---: | ---: |
+| Eight-pose mean FPS | 27.22 | 27.28 |
+| Deck FPS | 20.79 | 21.16 |
+| Full ray samples on deck | 848 | 712 |
+| Moving crossing FPS | 20.03 | 20.72 |
+| Input to first movement | 83.23 ms | 99.86 ms |
+| Input to far end | 532.49 ms | 532.48 ms |
+
+The crossing runs west from x=211 to 181 at y=73. FPS uses ten intervals between eleven distinct positions, starting at the last view at x=211. Both versions matched at every position, across 31 captured stills and in a separate 2,940-view fixed-width deck sweep. These are single-run timing results. The first movement arrived one refresh later with the skip. The video aligns scene starts and uses the skip build's sound.
+
+Build with `--fx --rows 64 --texture` and add `--skip-hidden` for the experimental loop. Set `SLUICE_FX=adaptive` for both captures. The earlier comparison videos and FX benchmarks below document the versions before the shading correction.
+
 #### Vertical detail and texture mapping
 
 [Watch all four at 96 columns](media/fx-detail.mp4) · [Watch adaptive widths](media/fx-detail-adaptive.mp4) · [All measurements](benchmarks/fx-detail.json)

@@ -14,7 +14,7 @@ def check(rows):
     code,labels=assemble(Path(__file__).with_name('uv.asm').read_text().replace('@horizon',f'${20*rows//32:02X}'),{})
     mem[0xc000:0xc000+len(code)]=code
     for name,plane,offset,bank in [('uv_y',144,0,0x30),('uv_gate',106,164,0x40)]:
-        for depth,dx,overshoot in [(3,0,0),(6,4,4),(10,-4,2)]:
+        for depth,dx,overshoot in [(3,0,0),(6,4,4),(10,-4,2),(16,0,0),(17,0,0)]:
             # Trace back to x=offset+11, at precisely the same world Z.
             mem[0x20]=offset+11+dx*overshoot//8
             mem[0x21]=plane+overshoot
@@ -30,7 +30,10 @@ def check(rows):
             else: raise AssertionError('span timeout')
             assert mem[0xe9]==bank+5,(name,depth,mem[0xe9])
             horizon=20*rows//32-rows//4
-            assert mem[0x700+horizon]==mem[(bank+5)*256+38*4]
+            expected=mem[(bank+5)*256+38*4]
+            if name=='uv_y' and depth>16:
+                expected-=1
+            assert mem[0x700+horizon]==expected
             assert mem[0xec]>0
             print(name,rows,depth,mem[0xe9],mem[0xec])
 for rows in (32,64): check(rows)

@@ -192,6 +192,30 @@ uv_below:
   INX
   BNE @uv_below
 uv_begin:
+  ; The projection page is $80 + zero-based depth. Keep gate material
+  ; flags intact and darken only the two masonry faces beyond step 16.
+  LDA $E7
+  CMP #$40
+  BEQ @uv_light
+  LDA $29
+  CMP #$90
+  BCC @uv_light
+  LDX $2A
+  LDY $ED
+uv_dark_loop:
+  LDA ($E8),Y
+  SEC
+  SBC #$01
+  STA $0700,X
+  TYA
+  SEC
+  SBC $EC
+  TAY
+  INX
+  CPX $2B
+  BNE @uv_dark_loop
+  RTS
+uv_light:
   LDX $2A
   LDY $ED
 uv_loop:
