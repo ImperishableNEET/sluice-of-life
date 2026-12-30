@@ -10,14 +10,16 @@ const edition = new URLSearchParams(location.search).get("edition");
 const fx = edition === "fx";
 const requested = Number(new URLSearchParams(location.search).get("columns"));
 const adaptiveFX = fx && new URLSearchParams(location.search).get("columns") === "adaptive";
-const width = adaptiveFX ? "adaptive" : [32,48,64,96,128,192,256].includes(requested) ? requested : 96;
+const detail = new URLSearchParams(location.search).get("detail");
+const widths = detail === "paired" ? [64,96,128] : [32,48,64,96,128,192,256];
+const width = adaptiveFX ? "adaptive" : widths.includes(requested) ? requested : 96;
 const experiment = edition === "packer" || fx;
 const enhanced = edition === "mmc5" || experiment;
-const detail = new URLSearchParams(location.search).get("detail");
 const variants = new Map([
   ["64", ["web/fx-64.bin", "64 rows"]],
   ["uv", ["web/fx-uv.bin", "32 rows + textures"]],
   ["circuit", ["web/fx-circuit.bin", "Drawing circuit"]],
+  ["paired", ["web/fx-paired.bin", "Paired ray processors"]],
   ["step", ["web/fx-step.bin", "Hardware ray stepping"]],
   ["stream", ["web/fx-stream.bin", "Streaming drawing circuit"]],
   ["combined", ["web/fx-combined.bin", "64 rows + textures + both passes"]],

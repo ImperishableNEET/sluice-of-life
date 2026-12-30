@@ -55,7 +55,8 @@ async function run() {
   if (packer) require("../web/packer.js")(nes);
   const dynamic=process.env.SLUICE_FX==="adaptive";
   const fx=dynamic?"adaptive":Number(process.env.SLUICE_FX||0);
-  if(fx) require("../web/fx.js")(nes,rom,fx);
+  const lockedWidth=Number(process.env.SLUICE_LOCK_WIDTH||0);
+  if(fx) require("../web/fx.js")(nes,rom,fx,6,lockedWidth);
   let cpu=nes.cpu;
   let mem=cpu.mem;
   const state=()=>({
@@ -390,7 +391,7 @@ async function run() {
   if (polished) {
     nes.loadROM(rom);
     if (packer) require("../web/packer.js")(nes);
-    if(fx) require("../web/fx.js")(nes,rom,fx);
+    if(fx) require("../web/fx.js")(nes,rom,fx,6,lockedWidth);
     if (dynamic && cpu!==nes.cpu) {
       cpu=nes.cpu;
       queued=undefined;

@@ -55,6 +55,33 @@ Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 colum
 
 The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
 
+#### Paired ray processors
+
+[Play paired FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=paired) · [Watch the comparison](media/fx-paired.mp4) · [Benchmark data](benchmarks/fx-paired.json)
+
+The paired cartridge held **30.05 FPS with at least 96 rays** throughout the bridge crossing and spillway descent. Each processor runs at the same simulated 10.74 MHz as the single-processor build. The extra throughput comes from processing even and odd columns in parallel.
+
+| Pose | Single rays | Paired rays | Single FPS at 96 rays | Paired FPS at 96 rays |
+| --- | ---: | ---: | ---: | ---: |
+| Spillway head | 64 | 96 | 20.94 | 30.05 |
+| Under the bridge | 128 | 128 | 30.05 | 30.05 |
+| On the bridge | 64 | 128 | 22.73 | 30.05 |
+| Floodgate shut | 128 | 128 | 30.05 | 30.05 |
+| Floodgate open | 96 | 128 | 30.05 | 30.05 |
+| Mirror and reflected drone | 96 | 128 | 30.05 | 30.05 |
+| Lift at the upper dock | 128 | 128 | 30.05 | 30.05 |
+| Window shutter | 96 | 128 | 29.94 | 30.05 |
+| Moving crossing | 64 | 96 | 22.26 | 30.05 |
+| Moving descent | 64 | 96–128 | 25.76 | 30.05 |
+
+The first two numeric columns show adaptive ray counts. Both adaptive builds averaged 30.05 FPS at all eight poses and on both routes. The paired build stayed at 96 rays for all ten crossing steps. It rose to 128 on the stationary deck and partway down the spillway. The last two columns show a separate run with both builds locked to 96 rays. This kept the two-refresh presentation floor and the standard 18-step bridge range.
+
+The [model](web/fx.js) gives each processor private working memory, independent ROM reads and a drawing circuit. The shared tile converter waits for both processors to finish each group of columns. The simulation charges four clocks for dispatch and 32 for combining the results. It uses the later of the completed tile stream and the merged results as the finish time.
+
+Both builds completed all six lamps, the exit and Retry. At 96 rays all 25 gameplay stills and all 11 crossing views matched. The tile and attribute checks matched across 288 deck views, 288 mirror views and 702 floodgate views. The video shows the adaptive builds with the displayed ray count above each view.
+
+Build with `python src/build_showcase_finish.py --paired` and use the capture command below with `SLUICE_FX=adaptive` and `SLUICE_ROM` set to the absolute path to `build/paired.bin`. Set `SLUICE_LOCK_WIDTH=96` to repeat the constant-width test. Use `--ray-step` for the single-processor comparison.
+
 #### Hardware ray stepping
 
 [Play adaptive FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=step) · [Watch the comparison](media/fx-step.mp4) · [Benchmark data](benchmarks/fx-step.json)
