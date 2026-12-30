@@ -1,6 +1,6 @@
 """Alternate sample heights and software texture mapper for the FX core."""
-def projection():
-    return bytes(max(0,min(126,40-round((z if z<128 else z-256)*46/(32*.48*(d+1)))))
+def projection(rows=64):
+    return bytes(max(0,min(126 if rows==64 else 189,rows*5//8-round((z if z<128 else z-256)*46*rows/(64*32*.48*(d+1)))))
                  for d in range(32) for z in range(256))
 
 def adapt(s,rows,texture):
@@ -8,7 +8,7 @@ def adapt(s,rows,texture):
         nonlocal s
         assert a in s,a
         s=s.replace(a,b,1)
-    if rows==64:
+    if rows in (64,96):
         for reg in ('51','2B'):
             change('LDA #$20\n  STA $'+reg,'LDA #$40\n  STA $'+reg)
         change('fx_entry:\n','fx_entry:\n  ASL $3B\n')
@@ -239,4 +239,38 @@ deck_dispatch:
     replace("  SBC $67\n  STA $26", "  JMP @next_point", """  SBC $67
   STA $26
   STA $5615""")
+    return source
+
+
+def depth96(source):
+    """Scale the private FX viewport after the shared 64-row transforms."""
+    source=source.replace("fx_entry:\n  ASL $3B", """fx_entry:
+  LDA $3B
+  ASL A
+  CLC
+  ADC $3B
+  STA $3B""",1)
+    for label in ('trim_top','drone_draw'):
+        source=source.replace('CPY #$40\n  BCS @'+label,'CPY #$60\n  BCS @'+label,1)
+    source=source.replace('CMP #$40\n  BCC @projection_done\n  LDA #$40',
+                          'CMP #$60\n  BCC @projection_done\n  LDA #$60',1)
+    for label in ('drone_skip',):
+        source=source.replace('CMP #$1A\n  BCS @'+label,'CMP #$27\n  BCS @'+label,1)
+        source=source.replace('CMP #$1A\n  BCC @'+label,'CMP #$27\n  BCC @'+label,1)
+    for reg in ('51','2B','52'):
+        source=source.replace('LDA #$40\n  STA $'+reg,'LDA #$60\n  STA $'+reg,1)
+    source=source.replace('CPY #$40\n  BEQ @deck_bottom_full','CPY #$60\n  BEQ @deck_bottom_full',1)
+    # Move all three cached projection strips above the 96-row buffer.
+    # The original ceiling cache starts at $0740 and overlaps it.
+    source=source.replace('$06C0,X','$07C0,X').replace('$06E0,X','$07E0,X')
+    source=source.replace('STA $0700,X\n  INX\n  CPX $BE','STA $0800,X\n  INX\n  CPX $BE',1)
+    source=source.replace('LDY $0700,X\n  CPY #$60','LDY $0800,X\n  CPY #$60',1)
+    return source
+
+
+def turbo_program(source):
+    """Distribute columns by index modulo four."""
+    loop="  INC $05\n  INC $05\n  LDA $05\n  CMP $5605"
+    assert loop in source
+    source=source.replace(loop,"  LDA $05\n  CLC\n  ADC #$04\n  STA $05\n  CMP $5605",1)
     return source

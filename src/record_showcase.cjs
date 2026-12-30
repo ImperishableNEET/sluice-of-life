@@ -54,8 +54,9 @@ async function run() {
   nes.loadROM(rom);
   const packer = process.env.SLUICE_PACKER === "1";
   if (packer) require("../web/packer.js")(nes);
-  const dynamic=process.env.SLUICE_FX==="adaptive";
-  const fx=dynamic?"adaptive":Number(process.env.SLUICE_FX||0);
+  const vector=["vector","vector-plus"].includes(process.env.SLUICE_FX);
+  const dynamic=vector||["adaptive","uncapped"].includes(process.env.SLUICE_FX);
+  const fx=dynamic?process.env.SLUICE_FX:Number(process.env.SLUICE_FX||0);
   const lockedWidth=Number(process.env.SLUICE_LOCK_WIDTH||0);
   if(fx) require("../web/fx.js")(nes,rom,fx,6,lockedWidth);
   let cpu=nes.cpu;
@@ -89,7 +90,7 @@ async function run() {
       if (address===0xa9 && value!==mem[address]) drawStart=this.cycles;
       if (address===0xaa && value!==mem[address] && drawStart!==undefined) {
         timings.push({
-          ...state(), columnWrites:nes.mmap.fxColumnWrites, cycles:this.cycles-drawStart, points:mem[0xaf]|(mem[0xb0]<<8)
+          ...state(), ...(vector?{interpolated:nes.mmap.fxInterpolated}:{}), columnWrites:nes.mmap.fxColumnWrites, cycles:this.cycles-drawStart, points:mem[0xaf]|(mem[0xb0]<<8)
         });
       }
       if (address===0x40 && value>0 && mem[0x40]===0) queued=timings.at(-1);
@@ -150,6 +151,33 @@ async function run() {
     if (polished) assert.equal(mem[0xd1],mask,"Unexpected checkpoint progress");
   }
   const measurements=[];
+  const rotations=[];
+  function spin(name){
+    const start=state();
+    tick(32);
+    timings=[];
+    let steps=0;
+    let last=start.heading;
+    withButtons(['RIGHT'],()=>{
+      for(let i=0;i<600 && steps<64;i++){
+        tick(1);
+        const h=state().heading;
+        if(h!==last){assert.equal(h,(last+1)%64);last=h;steps++;}
+      }
+    });
+    assert.equal(steps,64);
+    tick(20);
+    const views=[];
+    for(const v of timings.filter(v=>v.presentedAt)){
+      if(!views.length || views.at(-1).heading!==v.heading)views.push(v);
+      else if(views.length===1)views[0]=v;
+    }
+    assert.equal(views.length,65);
+    const gaps=views.slice(1).map((v,i)=>Math.round((v.presentedAt-views[i].presentedAt)/29780.5));
+    rotations.push({name,views,gaps,fps:64*1789773/(views.at(-1).presentedAt-views[0].presentedAt)});
+    console.log(name,rotations.at(-1).fps,gaps.filter(g=>g>2).length);
+  }
+
   const distanceTest=[];
   function bridgeDistanceTest(name) {
     assert(!capture);
@@ -161,7 +189,7 @@ async function run() {
       timings=[];
       tick(210);
       const samples=timings.slice(2,-2);
-      assert(samples.length>=8 && samples.every(v=>v.x===pose.x&&v.y===pose.y&&v.heading===pose.heading&&(dynamic?[64,96,128].includes(v.columns):v.columns===(fx||32))));
+      assert(samples.length>=8 && samples.every(v=>v.x===pose.x&&v.y===pose.y&&v.heading===pose.heading&&(dynamic?[64,96,128,192,256].includes(v.columns):v.columns===(fx||32))));
       const times=samples.map(v=>v.presentedAt).filter(Number.isFinite);
       const period=(times.at(-1)-times[0])/(times.length-1);
       const rate=Number((1789773/period).toFixed(2));
@@ -175,6 +203,10 @@ async function run() {
     tick(70);
   }
   function profile(name) {
+    if(process.env.SLUICE_ROTATIONS==="1"){
+      spin(name);
+      return;
+    }
     assert(!capture);
     const start=state();
     for (const mode of singleRenderer?[0]:[0,1]) {
@@ -202,10 +234,11 @@ async function run() {
       const period=(endTimes.at(-1)-endTimes[0])/(endTimes.length-1);
       const method=fx?"fx"+fx:adaptive?"adaptive32-48":format==="middle"?"fixed48":
         format==="classic"?"classic32":mode?"fixed":"boundary";
-      const framesByColumns=Object.fromEntries((dynamic?[64,96,128]:fx?[fx]:[32,48,64]).map((width)=>
+      const framesByColumns=Object.fromEntries((vector?[fx==="vector-plus"?256:192]:dynamic?[64,96,128]:fx?[fx]:[32,48,64]).map((width)=>
         [width,samples.filter(v=>v.columns===width).length]));
       console.log(name,method,(1789773/period).toFixed(2),framesByColumns);
       measurements.push({name, mode:method, pose:start, n:samples.length, framesByColumns, refreshIntervals,
+          ...(vector ? {interpolated:Math.round(avg("interpolated"))} : {}),
           ...(fx ? {columnWrites:Math.round(avg("columnWrites"))} : {}),
           coreWindowCycles:Math.round(avg("cycles")), raySamples:Math.round(avg("points")),
           viewsPerSecond:Number((1789773/period).toFixed(2))});
@@ -257,10 +290,10 @@ async function run() {
   mark("06-same-point-above",38);
   capture=false;
   profile("On the bridge");
-  if (polished && !gallery) bridgeDistanceTest("Facing along the deck");
+  if (polished && !gallery && !rotations.length) bridgeDistanceTest("Facing along the deck");
   rotate("LEFT",16);
   if (polished) {
-    if(!gallery) bridgeDistanceTest("Looking down into the spillway");
+    if(!gallery && !rotations.length) bridgeDistanceTest("Looking down into the spillway");
     const deck=state();
     assert.deepEqual([deck.x,deck.y,deck.heading],[below.x,below.y,below.heading]);
     assert.equal(deck.floor,72);
@@ -331,6 +364,11 @@ async function run() {
   capture=false;
   chapter(4);
   profile("Window shutter");
+  if(rotations.length){
+    fs.closeSync(videos);
+    fs.writeFileSync(path.join(folder,"rotations.json"),JSON.stringify(rotations));
+    return;
+  }
   capture=true;
   mark("19-open-shutter",25);
   press(polished?"A":"B",(s)=>s.shutter<9);

@@ -13,8 +13,18 @@ MEDIA = Path('media/builds')
 BUILDS = [
     ('mmc3', 'MMC3', 'release/sluice-of-life.nes', ''),
     ('mmc5', 'MMC5', 'release/sluice-of-life-mmc5.nes', '?edition=mmc5'),
+    ('classic3', 'MMC3 Optimized', 'release/sluice-of-life-mmc3-optimized.nes', '?edition=classic3'),
+    ('classic5', 'MMC5 Optimized', 'release/sluice-of-life-mmc5-optimized.nes', '?edition=classic5'),
     ('packer', 'Tile packer', 'web/experimental-packer.bin', '?edition=packer'),
 ]
+# The three paired modes share one cartridge image.
+BUILDS.extend([
+    ('fx128', 'FX 128', 'web/fx-paired.bin', '?edition=fx&columns=128&detail=paired'),
+    ('vector', 'Vector · 192 columns', 'web/fx-paired.bin', '?edition=fx&columns=vector&detail=paired'),
+    ('vector-plus', 'Vector Plus · 256 columns', 'web/fx-paired.bin', '?edition=fx&columns=vector-plus&detail=paired'),
+    ('depth', 'FX Depth · 128 × 96', 'web/fx-depth.bin', '?edition=fx&columns=128&detail=depth'),
+    ('turbo', 'FX Turbo · 96 × 64', 'web/fx-turbo.bin', '?edition=fx&columns=96&detail=turbo'),
+])
 for key, title in [
     ('paired', 'Paired ray processors'), ('step', 'Hardware ray stepping'),
     ('stream', 'Streaming circuit'), ('circuit', 'Blocking circuit'),
@@ -38,6 +48,10 @@ def capture(key, rom, query):
                SLUICE_PACKER='1' if key == 'packer' else '0',
                SLUICE_FX=query.split('columns=')[-1].split('&')[0] if 'columns=' in query else '',
                SLUICE_LOCK_WIDTH='')
+    if key in ('fx128', 'depth', 'turbo'):
+        env['SLUICE_FX'] = 'adaptive'
+        env['SLUICE_LOCK_WIDTH'] = '96' if key == 'turbo' else '128'
+    env.pop('SLUICE_ROTATIONS', None)
     subprocess.run(['node', 'src/record_showcase.cjs', CAPTURES / key, 'final'], env=env, check=True)
 
 
@@ -70,7 +84,7 @@ def write_index(builds):
     lines = [
         '# Sluice of Life screenshots and videos', '',
         '[Compare scenes in the browser](https://imperishableneet.github.io/sluice-of-life/gallery.html) · '
-        '[Watch all 21 configurations](../all-builds.mp4)', '',
+        '[Watch all 28 configurations](../all-builds.mp4)', '',
         'Each build has eight 256×240 screenshots. Select the bridge image to open the full set.', '',
         '| Build | Bridge deck | Gameplay |',
         '| --- | --- | --- |',

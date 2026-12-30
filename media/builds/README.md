@@ -1,6 +1,6 @@
 # Sluice of Life screenshots and videos
 
-[Compare scenes in the browser](https://imperishableneet.github.io/sluice-of-life/gallery.html) · [Watch all 21 configurations](../all-builds.mp4)
+[Compare scenes in the browser](https://imperishableneet.github.io/sluice-of-life/gallery.html) · [Watch all 28 configurations](../all-builds.mp4)
 
 Each build has eight 256×240 screenshots. Select the bridge image to open the full set.
 
@@ -8,7 +8,14 @@ Each build has eight 256×240 screenshots. Select the bridge image to open the f
 | --- | --- | --- |
 | MMC3 | [![MMC3 on the bridge](mmc3/on-the-bridge.png)](mmc3/) | [Video](mmc3/gameplay.mp4) |
 | MMC5 | [![MMC5 on the bridge](mmc5/on-the-bridge.png)](mmc5/) | [Video](mmc5/gameplay.mp4) |
+| MMC3 Optimized | [![MMC3 Optimized on the bridge](classic3/on-the-bridge.png)](classic3/) | [Video](classic3/gameplay.mp4) |
+| MMC5 Optimized | [![MMC5 Optimized on the bridge](classic5/on-the-bridge.png)](classic5/) | [Video](classic5/gameplay.mp4) |
 | Tile packer | [![Tile packer on the bridge](packer/on-the-bridge.png)](packer/) | [Video](packer/gameplay.mp4) |
+| FX 128 | [![FX 128 on the bridge](fx128/on-the-bridge.png)](fx128/) | [Video](fx128/gameplay.mp4) |
+| Vector · 192 columns | [![Vector · 192 columns on the bridge](vector/on-the-bridge.png)](vector/) | [Video](vector/gameplay.mp4) |
+| Vector Plus · 256 columns | [![Vector Plus · 256 columns on the bridge](vector-plus/on-the-bridge.png)](vector-plus/) | [Video](vector-plus/gameplay.mp4) |
+| FX Depth · 128 × 96 | [![FX Depth · 128 × 96 on the bridge](depth/on-the-bridge.png)](depth/) | [Video](depth/gameplay.mp4) |
+| FX Turbo · 96 × 64 | [![FX Turbo · 96 × 64 on the bridge](turbo/on-the-bridge.png)](turbo/) | [Video](turbo/gameplay.mp4) |
 | Paired ray processors | [![Paired ray processors on the bridge](paired/on-the-bridge.png)](paired/) | [Video](paired/gameplay.mp4) |
 | Hardware ray stepping | [![Hardware ray stepping on the bridge](step/on-the-bridge.png)](step/) | [Video](step/gameplay.mp4) |
 | Streaming circuit | [![Streaming circuit on the bridge](stream/on-the-bridge.png)](stream/) | [Video](stream/gameplay.mp4) |

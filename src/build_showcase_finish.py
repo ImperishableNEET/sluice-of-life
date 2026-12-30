@@ -77,7 +77,7 @@ def logo_tiles(frame):
                     for y in range(0, 24, 8) for x in range(0, 224, 8))
 
 
-def build(distance, output, mmc5=False, packer=False, fx=False, rows=32, texture=False, skip=False, visibility=False, circuit=False, stream=False, ray_step=False, paired=False):
+def build(distance, output, mmc5=False, packer=False, fx=False, rows=32, texture=False, skip=False, visibility=False, circuit=False, stream=False, ray_step=False, paired=False, turbo=False, classic_optimized=False):
     source,chr,constants=adaptive_source()
     source=source.replace("  LDA #$88\n  STA $2000\nrestart:","  JMP @controls_card\nrestart:",1)
     source=source.replace("  LDA #$01\n  STA $4015","  LDA #$0F\n  STA $4015\n  LDA #0\n  STA $4001\n  STA $4005\n  STA $4008\n  STA $400C",1)
@@ -486,7 +486,7 @@ face_end:
             from packer import attach
             source=attach(source)
     source=re.sub(r"#(\d+)",lambda m:f"#${int(m[1]):02X}",source)
-    if fx and (rows==64 or texture):
+    if fx and (rows>=64 or texture):
         from fxdetail import adapt
         source=adapt(source,rows,texture)
     if skip:
@@ -505,6 +505,15 @@ face_end:
         # Each processor executes the same loop with a different starting parity.
         source=source.replace("  INC $05\n  LDA $05\n  CMP $5605\n  BNE @fx_column",
                               "  INC $05\n  INC $05\n  LDA $05\n  CMP $5605\n  BCC @fx_column")
+    if turbo:
+        from fxdetail import turbo_program
+        source=turbo_program(source)
+    if rows==96:
+        from fxdetail import depth96
+        source=depth96(source)
+    if classic_optimized:
+        from classic_optimized import optimize
+        source=optimize(source)
     code,labels=assemble(source,constants)
     assert len(code)<0x3ffa
     if mmc5:
@@ -512,9 +521,9 @@ face_end:
         labels["reset"]=labels["mmc5_boot"]
     vectors=b"".join(labels[k].to_bytes(2,"little") for k in ("nmi","reset","irq"))
     data=projection_pages()+direction_banks()+direction_banks(tuple(range(4,256,8)),128)
-    if rows==64:
+    if rows>=64:
         from fxdetail import projection
-        data=projection()+data[8192:]
+        data=projection(rows)+data[8192:]
     prg=data.ljust(6*BANK,b"\xff")+code.ljust(0x3ffa,b"\xff")+vectors
     if fx:
         # Two private execution addresses in unused PRG bank four.
@@ -523,7 +532,7 @@ face_end:
         if texture or rows==64:
             prg=prg[:32772]+bytes([rows,int(texture)])+prg[32774:]
     if circuit:
-        prg=prg[:32774]+(b'CP' if paired else b'CR' if ray_step else b'CS' if stream else b'CD')+prg[32776:]
+        prg=prg[:32774]+(b'CT' if turbo else b'CP' if paired else b'CR' if ray_step else b'CS' if stream else b'CD')+prg[32776:]
     if texture:
         from fxdetail import install_tables
         prg=install_tables(prg,rows)
@@ -539,7 +548,7 @@ if __name__=="__main__":
     parser.add_argument("--output", type=Path)
     parser.add_argument("--packer", action="store_true", help="Experimental JSNES extension")
     parser.add_argument("--fx",action="store_true",help="Experimental dual processor simulation")
-    parser.add_argument("--rows",type=int,choices=[32,64],default=32)
+    parser.add_argument("--rows",type=int,choices=[32,64,96],default=32)
     parser.add_argument("--texture",action="store_true")
     parser.add_argument("--skip-hidden",action="store_true")
     parser.add_argument("--visibility",action="store_true",help="Cull spans covered by the bridge before shading")
@@ -547,11 +556,21 @@ if __name__=="__main__":
     parser.add_argument("--stream",action="store_true",help="Overlap tile conversion with the next columns on the FX drawing circuit")
     parser.add_argument("--ray-step",action="store_true",help="Stream tiles and advance 8.8 rays in cartridge hardware")
     parser.add_argument("--paired",action="store_true",help="Use two interleaved FX ray processors at the same clock")
+    parser.add_argument("--turbo", action="store_true", help="Use four 96-column FX lanes with one-refresh pacing")
+    parser.add_argument("--classic-optimized",action="store_true",help="Optimize the native MMC3 or MMC5 renderer")
     args=parser.parse_args()
+    if args.turbo:
+        args.paired=True
+        if args.rows==96:
+            parser.error("--turbo uses 64 vertical samples")
+        if args.output is None:
+            args.output=ROOT.parent/"build"/"turbo.bin"
+    if args.rows==96 and not args.paired:
+        parser.error("--rows 96 requires --paired")
     if args.paired:
         args.ray_step=True
         if args.output is None:
-            args.output=ROOT.parent/"build"/"paired.bin"
+            args.output=ROOT.parent/"build"/("depth.bin" if args.rows==96 else "paired.bin")
     if args.ray_step:
         args.stream=True
         if args.output is None:
@@ -562,21 +581,25 @@ if __name__=="__main__":
             args.output=ROOT.parent/"build"/"stream.bin"
     if args.circuit:
         args.fx=args.texture=args.visibility=args.skip_hidden=True
-        args.rows=64
+        args.rows=max(64,args.rows)
         if args.output is None:
             args.output=ROOT.parent/"build"/"circuit.bin"
-    if args.visibility and not (args.fx and args.texture and args.rows==64):
+    if args.visibility and not (args.fx and args.texture and args.rows>=64):
         parser.error("--visibility requires --fx --texture --rows 64")
-    if args.skip_hidden and not (args.fx and args.texture and args.rows==64):
+    if args.skip_hidden and not (args.fx and args.texture and args.rows>=64):
         parser.error("--skip-hidden requires --fx --texture --rows 64")
-    if (args.rows==64 or args.texture) and not args.fx:
+    if (args.rows>=64 or args.texture) and not args.fx:
         parser.error("detail options require --fx")
     if args.fx:
-        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True,rows=args.rows,texture=args.texture,skip=args.skip_hidden,visibility=args.visibility,circuit=args.circuit,stream=args.stream,ray_step=args.ray_step,paired=args.paired)
+        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True,rows=args.rows,texture=args.texture,skip=args.skip_hidden,visibility=args.visibility,circuit=args.circuit,stream=args.stream,ray_step=args.ray_step,paired=args.paired,turbo=args.turbo)
         raise SystemExit(0)
     if args.packer:
         args.mmc5=True
     name="sluice-of-life-mmc5.nes" if args.mmc5 else "sluice-of-life.nes"
     if args.packer:
         name="experimental-packer.bin"
-    build(args.bridge_distance,args.output or ROOT.parent/"build"/name,args.mmc5,args.packer)
+    if args.classic_optimized:
+        if args.packer:
+            parser.error("--classic-optimized requires native MMC3 or MMC5")
+        name="sluice-of-life-mmc5-optimized.nes" if args.mmc5 else "sluice-of-life-mmc3-optimized.nes"
+    build(args.bridge_distance,args.output or ROOT.parent/"build"/name,args.mmc5,args.packer,classic_optimized=args.classic_optimized)

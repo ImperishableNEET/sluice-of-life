@@ -5,6 +5,33 @@ local function read(address)
 end
 
 local input = {}
+local frames=0
+local active=nil
+local queued=nil
+local current=nil
+local lastPos=nil
+local lastSwap=0
+local function watch(a,v)
+  if a==0xaa then
+    current={read(0),read(1),read(2),read(3),read(0xb5),read(0xb4)}
+  elseif a==0x40 and v==3 then
+    queued=current
+  elseif a==0x46 and queued then
+    local state=emu.getState()
+    if state["ppu.scanline"]<241 or state["ppu.scanline"]>260 then error("Late swap") end
+    if active then
+      local pos=active=="descent" and queued[2] or queued[1]
+      if pos~=lastPos or pos==28 or pos==211 then
+        print(string.format("MOVE|%s|%d|%d|%d|%d|%d|%d",active,pos,state.masterClock,frames,queued[3],queued[4],queued[5]))
+        lastPos=pos
+      end
+    end
+    lastSwap=frames
+    queued=nil
+  end
+end
+for _,addr in ipairs({0xaa,0x40,0x46}) do emu.addMemoryCallback(watch,emu.callbackType.write,addr) end
+
 local function tick(frames)
   for _ = 1, frames do coroutine.yield() end
 end
@@ -61,7 +88,11 @@ local route = coroutine.create(function()
   tap("select")
   assert(read(0xa8) == 1, "Select must leave Run in place")
 
+  active="descent"
+  lastPos=nil
+  tick(20)
   walk("y", "+", 88)
+  active=nil
   press("a", "open floodgate", equals(0x57, 12))
   waitFor("floodgate opens", equals(0x56, 12))
   walk("y", "+", 118)
@@ -72,7 +103,11 @@ local route = coroutine.create(function()
   turn("left", 48)
   walk("y", "-", 73)
   turn("left", 32)
+  active="crossing"
+  lastPos=nil
+  tick(20)
   walk("x", "-", 181)
+  active=nil
   goals(3)
   assert(read(0xa8) == 2 and read(0x56) == 12, "Expected mirror objective and open gate")
 
@@ -135,7 +170,6 @@ emu.addEventCallback(function()
 end, emu.eventType.inputPolled)
 
 local finished = false
-local frames = 0
 emu.addEventCallback(function()
   if finished then return end
   frames = frames + 1

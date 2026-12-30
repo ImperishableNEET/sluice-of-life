@@ -46,13 +46,15 @@ function addGroup(title, builds) {
 }
 
 async function loadGallery() {
-  const response = await fetch("media/builds/gallery.json");
+  const response = await fetch("media/builds/gallery.json?v=classic1");
   if (!response.ok) throw Error("Gallery unavailable");
   const { poses, builds } = await response.json();
   for (const pose of poses) picker.add(new Option(pose, pose.toLowerCase().replaceAll(" ", "-")));
   const requested = new URLSearchParams(location.search).get("scene");
   picker.value = Array.from(picker.options).some(option => option.value === requested) ? requested : "on-the-bridge";
-  addGroup("MMC3, MMC5 and tile packer", builds.filter(b => b.binary.endsWith(".nes") || b.id === "packer"));
+  addGroup("NES cartridges", builds.filter(b => b.binary.endsWith(".nes")));
+  addGroup("FX resolution and speed experiments", builds.filter(b => ["fx128","vector","vector-plus","depth","turbo"].includes(b.id)));
+  addGroup("Tile packer simulation", builds.filter(b => b.id === "packer"));
   addGroup("Adaptive FX simulations", builds.filter(b => b.play.includes("columns=adaptive")));
   addGroup("Original FX simulation at fixed widths", builds.filter(b => b.id.startsWith("fx-")));
   picker.disabled = false;

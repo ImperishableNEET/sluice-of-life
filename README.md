@@ -6,7 +6,7 @@ Sluice of Life is an experimental first-person NES raycaster demo inspired by Do
 
 **[Play MMC3](https://imperishableneet.github.io/sluice-of-life/)** · **[Play MMC5](https://imperishableneet.github.io/sluice-of-life/?edition=mmc5)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 28-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
 
-**[Compare all 21 configurations](https://imperishableneet.github.io/sluice-of-life/gallery.html)** · **[Watch the all-build reel](media/all-builds.mp4)** · [Play paired FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=paired)
+**[Compare all 28 configurations](https://imperishableneet.github.io/sluice-of-life/gallery.html)** · **[Watch the all-build reel](media/all-builds.mp4)** · [Play paired FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=paired)
 
 Walk beneath a bridge, loop around and cross its deck, then use a working security mirror to spot a drone around a blind corner.
 
@@ -24,9 +24,28 @@ The two bridge views share the same position and heading at different elevations
 
 ## Build gallery
 
-Choose a scene to compare the same view across the two NES cartridges, the tile packer simulation and 11 adaptive FX builds. The original FX renderer also has seven fixed-width settings from 32 to 256 columns. Each configuration has eight native 256×240 screenshots and a gameplay video with the original sound.
+Choose a scene to compare the same view across four NES cartridges, the tile packer simulation and 23 FX configurations. Each configuration has eight native 256×240 screenshots and a gameplay video with the original sound.
 
 [Compare the bridge deck](https://imperishableneet.github.io/sluice-of-life/gallery.html?scene=on-the-bridge) · [Compare the mirror](https://imperishableneet.github.io/sluice-of-life/gallery.html?scene=mirror-and-reflected-drone) · [Browse all builds on GitHub](media/builds/README.md)
+
+## Classic Optimized
+
+[MMC3 Optimized](https://imperishableneet.github.io/sluice-of-life/?edition=classic3) · [MMC5 Optimized](https://imperishableneet.github.io/sluice-of-life/?edition=classic5) · [Comparison video](media/classic-optimized.mp4) · [Mesen measurements](benchmarks/classic-optimized.json)
+
+The optimized NES cartridges use 16 or 18 independent rays in dense scenes and up to 32 when time permits. Four central rays preserve aiming detail. Both crossed the bridge above 15 fresh views per second in Mesen 2.1.1. The gallery captures use JSNES.
+
+| Cartridge | Eight-pose mean FPS | Bridge crossing | Spillway descent | Full turns |
+| --- | ---: | ---: | ---: | ---: |
+| MMC3 | 10.64 | 7.81 | 10.73 | 10.13 |
+| [MMC3 Optimized ROM](release/sluice-of-life-mmc3-optimized.nes) | 18.86 | 15.82 | 18.03 | 18.51 |
+| MMC5 | 9.89 | 7.51 | 10.13 | 9.58 |
+| [MMC5 Optimized ROM](release/sluice-of-life-mmc5-optimized.nes) | 18.28 | 15.02 | 17.01 | 17.95 |
+
+Across 512 turning steps, 7 MMC3 views and 17 MMC5 views took more than four refreshes. Run [the pose and rotation script](src/benchmark_classic.lua) and [the movement script](src/test_route.lua) separately with Mesen's test runner.
+
+| MMC3 Optimized | MMC5 Optimized |
+| --- | --- |
+| [![MMC3 Optimized on the bridge](media/builds/classic3/on-the-bridge.png)](media/builds/classic3/gameplay.mp4) | [![MMC5 Optimized on the bridge](media/builds/classic5/on-the-bridge.png)](media/builds/classic5/gameplay.mp4) |
 
 ## MMC5 edition
 
@@ -62,6 +81,26 @@ Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 colum
 | Window shutter | 64 | 30.05 |
 
 The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
+
+#### FX 128, Vector, Depth and Turbo
+
+All five modes use the simulated 10.74 MHz FX clock. FX 128 traces 128 rays. Vector and Vector Plus interpolate between those rays to draw 192 and 256 columns. Depth increases vertical detail to 96 samples. Turbo uses four parallel processors to draw 96 columns with 64 samples every refresh.
+
+| Play | Columns × samples | Eight-pose mean FPS | Crossing | Descent | Full turns | Comparison |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| [FX 128](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=128&detail=paired) | 128 × 64 | 30.05 | 30.05 | 30.05 | 29.73 | [Video](media/fx-vector.mp4) · [Data](benchmarks/fx-vector.json) |
+| [Vector · 192 columns](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=vector&detail=paired) | 192 × 64 | 30.04 | 30.05 | 30.05 | 29.73 | [Video](media/fx-vector.mp4) · [Data](benchmarks/fx-vector.json) |
+| [Vector Plus · 256 columns](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=vector-plus&detail=paired) | 256 × 64 | 30.01 | 30.05 | 30.05 | 29.73 | [Video](media/fx-vector-plus.mp4) · [Data](benchmarks/fx-vector-plus.json) |
+| [FX Depth · 128 × 96](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=128&detail=depth) | 128 × 96 | 29.97 | 30.05 | 30.05 | 29.62 | [Video](media/fx-depth.mp4) · [Data](benchmarks/fx-depth.json) |
+| [FX Turbo · 96 × 64](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=96&detail=turbo) | 96 × 64 | 60.10 | 60.10 | 60.10 | 60.10 | [Video](media/fx-turbo.mp4) · [Data](benchmarks/fx-turbo.json) |
+
+Select a bridge view to watch that configuration in action.
+
+| FX 128 | Vector | Vector Plus | Depth | Turbo |
+| --- | --- | --- | --- | --- |
+| [![FX 128 on the bridge](media/builds/fx128/on-the-bridge.png)](media/builds/fx128/gameplay.mp4) | [![Vector · 192 columns on the bridge](media/builds/vector/on-the-bridge.png)](media/builds/vector/gameplay.mp4) | [![Vector Plus · 256 columns on the bridge](media/builds/vector-plus/on-the-bridge.png)](media/builds/vector-plus/gameplay.mp4) | [![FX Depth · 128 × 96 on the bridge](media/builds/depth/on-the-bridge.png)](media/builds/depth/gameplay.mp4) | [![FX Turbo · 96 × 64 on the bridge](media/builds/turbo/on-the-bridge.png)](media/builds/turbo/gameplay.mp4) |
+
+For the capture command below, set `SLUICE_ROTATIONS=1` and point `SLUICE_ROM` at the corresponding binary. Use `--paired` for FX 128 and both Vector modes. Set `SLUICE_FX=vector` or `SLUICE_FX=vector-plus` for interpolation. Build Depth with `--paired --rows 96` and Turbo with `--turbo`. For FX 128, Depth and Turbo use `SLUICE_FX=adaptive` with `SLUICE_LOCK_WIDTH=128` for FX 128 and Depth or `SLUICE_LOCK_WIDTH=96` for Turbo.
 
 #### Paired ray processors
 
@@ -330,9 +369,11 @@ Python 3.11 was used for the release build. From the repository root:
 python -m pip install -r requirements.txt
 python src/build_showcase_finish.py
 python src/build_showcase_finish.py --mmc5
+python src/build_showcase_finish.py --classic-optimized
+python src/build_showcase_finish.py --classic-optimized --mmc5
 ```
 
-The builds write `build/sluice-of-life.nes` and `build/sluice-of-life-mmc5.nes`. Both shipped ROMs and their SHA-256 checksums are in [release/](release/). The assembly files and Python ROM builders are in [src/](src/).
+The builders write the four cartridges to `build/`. All four ROMs and their SHA-256 checksums are in [release/](release/). The assembly files and Python ROM builders are in [src/](src/).
 
 ## Reproduce the capture and benchmark
 
@@ -345,7 +386,7 @@ npm run capture
 
 The JSNES script follows the showcase route, checks the room mechanics, and records the eight stationary benchmark poses. It writes raw RGB video, 48 kHz stereo PCM, frame markers, and measurements to `capture/`. Allow roughly 400 MB for the raw capture. Set `SLUICE_ROM` to an absolute path to benchmark a different local build.
 
-To regenerate the gallery, install FFmpeg and the Python dependencies, then run `python src/gallery.py --capture`. This records the eight views and gameplay for each configuration and verifies the six lamps, exit and Retry. The temporary captures require about 7 GB. To export a single build, append its ID from the [gallery manifest](media/builds/gallery.json).
+To regenerate the gallery, install FFmpeg and the Python dependencies, then run `python src/gallery.py --capture`. This records the eight views and gameplay for each configuration and verifies the six lamps, exit and Retry. The temporary captures require about 9 GB. To export a single build, append its ID from the [gallery manifest](media/builds/gallery.json).
 
 For cycle-timed measurements, configure an NES controller on port 1 in Mesen 2.1.1 and run the headless Lua benchmark with the NTSC ROM.
 

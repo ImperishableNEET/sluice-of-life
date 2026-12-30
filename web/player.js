@@ -12,13 +12,22 @@ const requested = Number(new URLSearchParams(location.search).get("columns"));
 const adaptiveFX = fx && new URLSearchParams(location.search).get("columns") === "adaptive";
 const detail = new URLSearchParams(location.search).get("detail");
 const widths = detail === "paired" ? [64,96,128] : [32,48,64,96,128,192,256];
-const width = adaptiveFX ? "adaptive" : widths.includes(requested) ? requested : 96;
+const columnMode = new URLSearchParams(location.search).get("columns");
+const vectorFX = fx && detail === "paired" && ["vector","vector-plus"].includes(columnMode);
+const plusFX = vectorFX && columnMode === "vector-plus";
+const turboFX = fx && detail === "turbo";
+const depthFX = fx && detail === "depth";
+const locked128 = depthFX || (fx && detail === "paired" && requested === 128);
+const width = turboFX ? "adaptive" : vectorFX ? columnMode : locked128 ? "adaptive" : adaptiveFX ? "adaptive" : widths.includes(requested) ? requested : 96;
 const experiment = edition === "packer" || fx;
-const enhanced = edition === "mmc5" || experiment;
+const classic = edition === "classic3" || edition === "classic5";
+const enhanced = classic || edition === "mmc5" || experiment;
 const variants = new Map([
   ["64", ["web/fx-64.bin", "64 rows"]],
   ["uv", ["web/fx-uv.bin", "32 rows + textures"]],
   ["circuit", ["web/fx-circuit.bin", "Drawing circuit"]],
+  ["turbo", ["web/fx-turbo.bin", "FX Turbo"]],
+  ["depth", ["web/fx-depth.bin", "FX Depth"]],
   ["paired", ["web/fx-paired.bin", "Paired ray processors"]],
   ["step", ["web/fx-step.bin", "Hardware ray stepping"]],
   ["stream", ["web/fx-stream.bin", "Streaming drawing circuit"]],
@@ -28,26 +37,34 @@ const variants = new Map([
   ["both", ["web/fx-both.bin", "64 rows + textures"]]
 ]);
 const [fxPath, fxLabel] = variants.get(detail) || ["web/fx.bin", ""];
-const romUrl = fx ? fxPath + "?v=shade1" : experiment ? "web/experimental-packer.bin?v=d29188d349f4" : enhanced
+const classicRom = classic ? "release/sluice-of-life-mmc" + edition.slice(-1) + "-optimized.nes" : "";
+const romUrl = classic ? classicRom : fx ? fxPath + "?v=shade1" : experiment ? "web/experimental-packer.bin?v=d29188d349f4" : enhanced
   ? "release/sluice-of-life-mmc5.nes?v=88fc5c9172da"
   : "release/sluice-of-life.nes?v=94704c4a1f53";
 if (enhanced) {
   document.querySelector("#edition").textContent = adaptiveFX ? "Adaptive FX · 30 FPS target" : fx ? "FX simulation · " + width + " rays" : experiment ? "Tile packer simulation" : "MMC5";
   if (fx && fxLabel) document.querySelector("#edition").textContent += " · " + fxLabel;
+  if (classic) document.querySelector("#edition").textContent = "MMC" + edition.slice(-1) + " Optimized";
+  if (turboFX) document.querySelector("#edition").textContent = "FX Turbo · 96 columns · 64 samples";
+  if (vectorFX || locked128) document.querySelector("#edition").textContent =
+    depthFX ? "FX Depth · 128 columns · 96 samples" : plusFX ? "Vector Plus · 256 columns · 128 rays" : vectorFX ? "Vector · 192 columns · 128 rays" : "Paired FX · 128 columns";
 
   if (!experiment) document.querySelector("#download").href = romUrl;
   else document.querySelector("#download").href = "release/sluice-of-life-mmc5.nes";
-  document.querySelector("#download").textContent = "Download MMC5 ROM";
+  document.querySelector("#download").textContent = classic ? "Download optimized MMC" + edition.slice(-1) + " ROM" : "Download MMC5 ROM";
 }
 const currentEdition = enhanced ? edition : "mmc3";
 const editionLink = document.querySelector(`[data-edition="${currentEdition}"]`);
 editionLink.setAttribute("aria-current", "page");
 if (enhanced) {
   const reel = document.querySelector("#reel");
-  if (fx) {
+  if (classic) {
+    reel.href = "media/classic-optimized.mp4";
+    reel.textContent = "Watch the Classic Optimized comparison";
+  } else if (fx) {
     const id = variants.has(detail) ? detail : adaptiveFX ? "fx" : "fx-" + width;
-    reel.href = `media/builds/${id}/gameplay.mp4`;
-    reel.textContent = "Watch this build in action";
+    reel.href = turboFX ? "media/fx-turbo.mp4" : depthFX ? "media/fx-depth.mp4" : plusFX ? "media/fx-vector-plus.mp4" : vectorFX || locked128 ? "media/fx-vector.mp4" : `media/builds/${id}/gameplay.mp4`;
+    reel.textContent = turboFX ? "Watch the FX Turbo comparison" : depthFX ? "Watch the 64 vs. 96 sample comparison" : plusFX ? "Watch the 192 vs. 256 comparison" : vectorFX || locked128 ? "Watch the 128 vs. 192 comparison" : "Watch this build in action";
   } else {
     reel.href = experiment ? "media/packer-simulation.mp4" : "media/mmc5.mp4";
     reel.textContent = experiment ? "Watch the tile packer reel" : "Watch the MMC5 reel";
@@ -93,7 +110,7 @@ const runHints = [
 function showCheckpoint() {
   if (!running) return;
   const mem = player.nes.cpu.mem;
-  if (adaptiveFX && player.nes.mmap.fxVisible) {
+  if (adaptiveFX && !turboFX && !depthFX && player.nes.mmap.fxVisible) {
     const label = document.querySelector("#edition");
     const text = "Adaptive FX · " + player.nes.mmap.fxVisible + " rays" + (fxLabel ? " · " + fxLabel : "");
     if (label.textContent !== text) label.textContent = text;
@@ -237,7 +254,7 @@ function boot(startImmediately) {
       for (const source of pendingRelease) endTap(source);
     };
     player.loadROM(rom);
-    if (fx) installFX(nes,rom,width);
+    if (fx) installFX(nes,rom,width,6,locked128?128:0);
     else if (experiment) installPacker(nes);
     running = true;
     cover.hidden = true;
