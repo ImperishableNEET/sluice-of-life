@@ -201,6 +201,26 @@ route_stripe:
   BCC @route_yes
 route_main:
   LDA $20
+  CMP #120
+  BCC @route_no
+  CMP #128
+  BCS @route_landing
+  LDA $21
+  CMP #34
+  BCC @route_no
+  CMP #64
+  BCC @route_yes
+  BCS @route_no
+route_landing:
+  CMP #148
+  BCS @route_east
+  LDA $21
+  CMP #34
+  BCC @route_no
+  CMP #40
+  BCC @route_yes
+  BCS @route_no
+route_east:
   CMP #178
   BCC @route_no
   CMP #216
@@ -237,9 +257,17 @@ bridge_stripe_interval:
   BCC @stripe_interval_done
   LDA $21
   CMP #70
-  BCC @stripe_interval_done
+  BCC @stripe_west_turn
   CMP #77
+  BCC @stripe_interval_start
+  RTS
+stripe_west_turn:
+  LDA $20
+  CMP #120
+  BCC @stripe_interval_done
+  CMP #128
   BCS @stripe_interval_done
+stripe_interval_start:
   LDA $53
   CMP $C5
   BCS @stripe_interval_bottom

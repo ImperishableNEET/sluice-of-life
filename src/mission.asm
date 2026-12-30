@@ -144,29 +144,43 @@ gate_prompt:
 corner_goal:
   LDA $6C
   BNE @award
-  LDY #@hint_corner
-  LDA $10
-  BEQ @hint_ready
   LDY #@hint_fire
+  LDA $10
+  BNE @hint_ready
+  LDY #@hint_corner
+  LDA $00
+  CMP #112
+  BCC @hint_ready
+  CMP #136
+  BCS @hint_ready
+  LDA $01
+  CMP #40
+  BCC @west_landing_hint
+  CMP #82
+  BCS @hint_ready
+  LDY #@hint_north
+  BNE @hint_ready
+west_landing_hint:
+  LDY #@hint_east
   BNE @hint_ready
 lift_goal:
   LDA $0F
   BNE @award
-  LDY #@hint_lift
-  LDA $01
-  CMP #58
-  BCC @hint_ready
-  LDY #@hint_select
+  JSR @on_lift
+  BCC @approach_lift
+  JSR @lift_powered
+  BEQ @approach_lift
+  LDY #@hint_fire
   LDA $10
-  BNE @fire_hint
-  LDA $48
   BNE @hint_ready
+  LDY #@hint_select
   LDA $1B
+  CMP $48
   BEQ @hint_ready
   LDY #@hint_slot
   BNE @hint_ready
-fire_hint:
-  LDY #@hint_fire
+approach_lift:
+  LDY #@hint_lift
   BNE @hint_ready
 shutter_goal:
   LDY #@hint_close
@@ -283,15 +297,23 @@ play_award:
 
 ; One press operates the machinery within reach. Lift coordinates match
 ; the platform collision bounds. Gate and shutter have disjoint zones.
-use_machinery:
+on_lift:
   LDY $00
   LDA $01
-  JSR @lift_bounds
-  BCC @use_gate
+  JMP @lift_bounds
+lift_powered:
   LDA $D6
-  BEQ @use_lift
+  BEQ @scene_lift
   LDA $D1
   AND #16
+  RTS
+scene_lift:
+  LDA #1
+  RTS
+use_machinery:
+  JSR @on_lift
+  BCC @use_gate
+  JSR @lift_powered
   BEQ @use_done
 use_lift:
   LDA $48

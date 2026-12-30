@@ -88,7 +88,7 @@ def build(distance, output, mmc5=False, packer=False, fx=False, rows=32, texture
     source=source.replace("  JSR @bridge_range", "  JSR @bridge_range\n  LDA $C2\n  ORA #$80\n  STA $BE", 1)
     source=source.replace("  STA $52\n  STA $64","  STA $52\n  STA $C6\n  STA $64",1)
     source=source.replace("  STA $51\n  LDA #$FF","  STA $51\n  STA $C5\n  LDA #$FF",1)
-    source=source.replace("  STA $30\n  LDA $2E","  STA $30\n  JSR @route_stripe\n  BCC @floor_route_checked\n  LDA #3\n  JMP @floor_fill\nfloor_route_checked:\n  LDA $2E",1)
+    source=source.replace("  STA $30\n  LDA $2E","  STA $30\n  JSR @route_stripe\n  BCC @floor_route_checked\n  LDA #11\n  JMP @floor_fill\nfloor_route_checked:\n  LDA $2E",1)
     source=source.replace("  BEQ @slab_done\n  CMP $52","  BEQ @slab_done\n  JSR @bridge_stripe_interval\n  LDA $54\n  CMP $52",1)
     source=source.replace("bridge_draw_edge:\n  STA $0700,Y","bridge_draw_edge:\n  STA $0700,Y\n  JSR @bridge_stripe_pixels",1)
     source=source.replace("  DEC $19\n  BCS @lift_action\nraise_gate:\n  INC $19\nlift_action:","""  DEC $19
@@ -272,7 +272,8 @@ east_terrain:
     constants["digit_zero"]=glyphs.index("0")
     hints={"bridge":"TO DECK","ramp":"UP RAMP","open":"A  OPEN","pass":"GO THRU",
            "corner":"GO ROUND","fire":"B  FIRE","lift":"TO LIFT","select":"A  RIDE","slot":"WAIT",
-           "close":"A  CLOSE","stairs":"GO DOWN","clear":"CLEARED","finish":"ALL DONE","exit":"TO EXIT"}
+           "close":"A  CLOSE","stairs":"GO DOWN","clear":"CLEARED","finish":"ALL DONE","exit":"TO EXIT",
+           "north":"TURN N","east":"TURN E"}
     for i,(key,text) in enumerate(hints.items()):
         assert len(text)<=8
         constants["hint_"+key]=8*i

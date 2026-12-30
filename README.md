@@ -20,13 +20,19 @@ The two bridge views share the same position and heading at different elevations
 | **Security mirror** | **Floodgate open** |
 | ![A figure with a human face reflected in the security mirror](media/security-mirror.png) | ![The open floodgate and the passage beyond](media/floodgate-open.png) |
 
-[Lift firing slot](media/lift-firing-slot.png)
+| West ramp | Lift ready | Firing window |
+| --- | --- | --- |
+| ![TURN N at the west end of the bridge](media/west-ramp.png) | ![A RIDE on the powered lift](media/lift-ready.png) | ![B FIRE during descent](media/lift-firing-slot.png) |
+
+The west ramp now has a yellow guide stripe and turn prompts. The lift checks the platform boundary and shutter power before showing **A RIDE**. The browser player mirrors the HUD with longer directions.
 
 ## Build gallery
 
 Choose a scene to compare the same view across four NES cartridges, the tile packer simulation and 23 FX configurations. Each configuration has eight native 256×240 screenshots and a gameplay video with the original sound.
 
 [Compare the bridge deck](https://imperishableneet.github.io/sluice-of-life/gallery.html?scene=on-the-bridge) · [Compare the mirror](https://imperishableneet.github.io/sluice-of-life/gallery.html?scene=mirror-and-reflected-drone) · [Browse all builds on GitHub](media/builds/README.md)
+
+The gallery, showcase and Classic Optimized, Vector, Depth and Turbo comparisons use the updated guide builds. The benchmark tables and earlier renderer experiments document the [previous release](https://github.com/ImperishableNEET/sluice-of-life/tree/c166b71). The new side-by-side clips align each encounter at its start and use the rightmost or lower-right build’s audio. The Turbo clip pairs Turbo with adaptive paired FX.
 
 ## Classic Optimized
 
@@ -331,19 +337,23 @@ Open the browser player or load the ROM in an NTSC NES emulator with support for
 
 | Action | Keyboard | Touch | NES pad |
 | --- | --- | --- | --- |
-| Start the game | Enter | Start | Start |
+| Start the game | Enter | Start run | Start |
 | Open Scene Select at the title screen | N | Scenes | Select |
-| Move and turn | Arrow keys | D-pad | D-pad |
-| Fire | X | Fire | B |
-| Use nearby gate, shutter, or lift | Z | Use | A |
-| Restart the game or retry a scene | Enter | Start | Start |
+| Move and turn | WASD or arrow keys | D-pad | D-pad |
+| Fire | Space or X | Fire | B |
+| Use nearby gate, shutter, or lift | E or Z | Use | A |
+| Restart the game or retry a scene | Retry button | Retry | Start |
 | Next scene in Scene Select | N | Scenes | Select |
 
-The browser also supports gamepads.
+The browser also supports gamepads. Esc pauses or resumes the game. Reset to title returns to the title screen.
 
 ## Light all six lamps
 
 Explore the facility and get its machinery working. Light all six lamps to open the exit, then walk through to finish. The counter below the lamps shows how many are lit. Scene Select lets you revisit individual encounters. Cleared lamps stay lit as you retry or switch scenes.
+
+After crossing the bridge, follow the yellow stripe west. Turn right down the ramp at **TURN N**, then right again at **TURN E**. The mirror corridor is on your right.
+
+Close the shutter to power the lift. **TO LIFT** means you still need to board. Once **A RIDE** appears, press Use and wait for **B FIRE** during the descent. Tap Fire when the target is in range.
 
 ## Animated title
 

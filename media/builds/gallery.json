@@ -15,196 +15,196 @@
       "name": "MMC3",
       "binary": "release/sluice-of-life.nes",
       "play": "./",
-      "sha256": "94704c4a1f539d7f9539f4f8629a78095796c709c328a2b3724b2f24a8d7b0d8"
+      "sha256": "5c3de99032fd6d72b3cf77fddbab0e535617c45178d805b19634bdcdff44a9ff"
     },
     {
       "id": "mmc5",
       "name": "MMC5",
       "binary": "release/sluice-of-life-mmc5.nes",
       "play": "./?edition=mmc5",
-      "sha256": "88fc5c9172da543fdc907133f47cb119a578d50551bdce9ee380230d3a799384"
+      "sha256": "2dc4c576506813fd923c826ae10e9418f42c36400f51cdfff0af6e296c0c89dc"
     },
     {
       "id": "classic3",
       "name": "MMC3 Optimized",
       "binary": "release/sluice-of-life-mmc3-optimized.nes",
       "play": "./?edition=classic3",
-      "sha256": "2f9b056864f87d1d4c9df02125778dc4ee6f92ccd4fed0c905743c2810e65616"
+      "sha256": "fd5bbbad57d64f29acde349de977cd5db3b7b3b75f70121498d7d550870df9dd"
     },
     {
       "id": "classic5",
       "name": "MMC5 Optimized",
       "binary": "release/sluice-of-life-mmc5-optimized.nes",
       "play": "./?edition=classic5",
-      "sha256": "9b4c3e011e0b054a18b8a88134ed8e2099f712caed927eddb46cb000d7551fed"
+      "sha256": "fed89d2472be9acf30e15189362fe46bf719ba5eea1a7092efb824e0e609c568"
     },
     {
       "id": "packer",
       "name": "Tile packer",
       "binary": "web/experimental-packer.bin",
       "play": "./?edition=packer",
-      "sha256": "d29188d349f4c971841061682740e5a908e21c5936e065b8953b70442acb0494"
+      "sha256": "700f9e6d5907f2343368d325a26b3c668c2dfbbd5be249bd84ba91127ee260db"
     },
     {
       "id": "fx128",
       "name": "FX 128",
       "binary": "web/fx-paired.bin",
       "play": "./?edition=fx&columns=128&detail=paired",
-      "sha256": "179166c542861bcf9fba21a2972db6a1570f4dc1653a99a4c11f87c9a9fd7833"
+      "sha256": "f1d76e7e067249a9416db08e2b17e29315cb7b33430f36873c6dc5455789b02a"
     },
     {
       "id": "vector",
       "name": "Vector · 192 columns",
       "binary": "web/fx-paired.bin",
       "play": "./?edition=fx&columns=vector&detail=paired",
-      "sha256": "179166c542861bcf9fba21a2972db6a1570f4dc1653a99a4c11f87c9a9fd7833"
+      "sha256": "f1d76e7e067249a9416db08e2b17e29315cb7b33430f36873c6dc5455789b02a"
     },
     {
       "id": "vector-plus",
       "name": "Vector Plus · 256 columns",
       "binary": "web/fx-paired.bin",
       "play": "./?edition=fx&columns=vector-plus&detail=paired",
-      "sha256": "179166c542861bcf9fba21a2972db6a1570f4dc1653a99a4c11f87c9a9fd7833"
+      "sha256": "f1d76e7e067249a9416db08e2b17e29315cb7b33430f36873c6dc5455789b02a"
     },
     {
       "id": "depth",
       "name": "FX Depth · 128 × 96",
       "binary": "web/fx-depth.bin",
       "play": "./?edition=fx&columns=128&detail=depth",
-      "sha256": "b1df41bb536f47fb1f248ec233a3744261fc9589d85bf58cdcf7ce708f2109fb"
+      "sha256": "f3da1e6fe8d9a11cb2a619b5d8900246ef401d6d2e1941d82f860511a471f6f8"
     },
     {
       "id": "turbo",
       "name": "FX Turbo · 96 × 64",
       "binary": "web/fx-turbo.bin",
       "play": "./?edition=fx&columns=96&detail=turbo",
-      "sha256": "35510e35e99b28e7c6a0daa15b95d3d42077d06f7655921cfdee9f4a2a682f0c"
+      "sha256": "1301d10c64f9440cc23ef1cab31016c9984bd8c0c0f11cc35f3f2f2b7bb5d033"
     },
     {
       "id": "paired",
       "name": "Paired ray processors",
       "binary": "web/fx-paired.bin",
       "play": "./?edition=fx&columns=adaptive&detail=paired",
-      "sha256": "179166c542861bcf9fba21a2972db6a1570f4dc1653a99a4c11f87c9a9fd7833"
+      "sha256": "f1d76e7e067249a9416db08e2b17e29315cb7b33430f36873c6dc5455789b02a"
     },
     {
       "id": "step",
       "name": "Hardware ray stepping",
       "binary": "web/fx-step.bin",
       "play": "./?edition=fx&columns=adaptive&detail=step",
-      "sha256": "84a3e0bc29e99c19d2ac57246b1500c875e8dd5606709b822352f62a3740e87e"
+      "sha256": "f93db345153a9e3248388eb593795eae62bc349f076750184ecabc4b39fb8605"
     },
     {
       "id": "stream",
       "name": "Streaming circuit",
       "binary": "web/fx-stream.bin",
       "play": "./?edition=fx&columns=adaptive&detail=stream",
-      "sha256": "c4fac3eacf40e7ddb63a8f3e83af4aa7e88ab4b3629332370f01d5ae16d1aaf5"
+      "sha256": "392f48649f52c194476157322a6c177e4d631def44d964a03b3257f4a0bbe2c7"
     },
     {
       "id": "circuit",
       "name": "Blocking circuit",
       "binary": "web/fx-circuit.bin",
       "play": "./?edition=fx&columns=adaptive&detail=circuit",
-      "sha256": "6e1e56f0ac78cf59e129b02452c2931470431fde4bab9f687ca8292a8f11ee13"
+      "sha256": "4a3aa84e8d2c86d2ec4e84ad71d2459f89e40bd6e7eea71129e33e02aeba275d"
     },
     {
       "id": "combined",
       "name": "Hidden skip + visibility",
       "binary": "web/fx-combined.bin",
       "play": "./?edition=fx&columns=adaptive&detail=combined",
-      "sha256": "90d85cc0c192ec0f5514e5d4235ee94cc2163d0c28faa0a98bfcf53399274e01"
+      "sha256": "8a4b08f1835476ab2368432efc8064f8b1d5f4324036841eea2b85fd58c9b25a"
     },
     {
       "id": "visibility",
       "name": "Visibility clipping",
       "binary": "web/fx-visibility.bin",
       "play": "./?edition=fx&columns=adaptive&detail=visibility",
-      "sha256": "724a58c021b29c689d78ade9036bdb550048dc346335c29f3f38cab5deac3324"
+      "sha256": "7264030f5828c8c99cad686d85f1422a304784a1e529d2ab7b6e3c2863fae8c2"
     },
     {
       "id": "skip",
       "name": "Hidden floor skip",
       "binary": "web/fx-skip.bin",
       "play": "./?edition=fx&columns=adaptive&detail=skip",
-      "sha256": "39aea6bebf4424c3a1c2b6a785e6e71dd0c6d2df2d14d444814f868b5aa63cb2"
+      "sha256": "7d8497774bc6e0e99c6c60631b68b011c859a1823a691e577299b1f552c044ad"
     },
     {
       "id": "both",
       "name": "64 rows + textures",
       "binary": "web/fx-both.bin",
       "play": "./?edition=fx&columns=adaptive&detail=both",
-      "sha256": "fbc4d4cc1007093bda7228fa5fddfeea568806d9f89ba86a717bf193cf6ada09"
+      "sha256": "fbe9d11d988b25daa6d2efb6fdf6ccdcc5d28f9533603fdb84ff3400e96658a3"
     },
     {
       "id": "uv",
       "name": "32 rows + textures",
       "binary": "web/fx-uv.bin",
       "play": "./?edition=fx&columns=adaptive&detail=uv",
-      "sha256": "2615bb4a9c93a425cc8c1a08f18d23748941ca6972f7f2214ed424d557c4bae8"
+      "sha256": "85c27d98da61d7afb2f8a53a576bf0a1dcf0b973d152d826e0e35760ae0e3e81"
     },
     {
       "id": "64",
       "name": "64 rows",
       "binary": "web/fx-64.bin",
       "play": "./?edition=fx&columns=adaptive&detail=64",
-      "sha256": "179a170b897c349748a1c62c0f3a470888eef8cfbf7dd32697a5c85d1af5c894"
+      "sha256": "c8f1793a3871e91262a410b13e311edeb4a3d522f89acfaacaa9e4dd58a6c255"
     },
     {
       "id": "fx",
       "name": "Original adaptive FX",
       "binary": "web/fx.bin",
       "play": "./?edition=fx&columns=adaptive",
-      "sha256": "220ba5509e908a671cfa10dbe28652921f8dd711fde44dec09f539c388e8693c"
+      "sha256": "cc6b48b6916cb043dab53a540b7d444f235248377fe1ec0598f9bf74432a949a"
     },
     {
       "id": "fx-32",
       "name": "FX · 32 columns",
       "binary": "web/fx.bin",
       "play": "./?edition=fx&columns=32",
-      "sha256": "220ba5509e908a671cfa10dbe28652921f8dd711fde44dec09f539c388e8693c"
+      "sha256": "cc6b48b6916cb043dab53a540b7d444f235248377fe1ec0598f9bf74432a949a"
     },
     {
       "id": "fx-48",
       "name": "FX · 48 columns",
       "binary": "web/fx.bin",
       "play": "./?edition=fx&columns=48",
-      "sha256": "220ba5509e908a671cfa10dbe28652921f8dd711fde44dec09f539c388e8693c"
+      "sha256": "cc6b48b6916cb043dab53a540b7d444f235248377fe1ec0598f9bf74432a949a"
     },
     {
       "id": "fx-64",
       "name": "FX · 64 columns",
       "binary": "web/fx.bin",
       "play": "./?edition=fx&columns=64",
-      "sha256": "220ba5509e908a671cfa10dbe28652921f8dd711fde44dec09f539c388e8693c"
+      "sha256": "cc6b48b6916cb043dab53a540b7d444f235248377fe1ec0598f9bf74432a949a"
     },
     {
       "id": "fx-96",
       "name": "FX · 96 columns",
       "binary": "web/fx.bin",
       "play": "./?edition=fx&columns=96",
-      "sha256": "220ba5509e908a671cfa10dbe28652921f8dd711fde44dec09f539c388e8693c"
+      "sha256": "cc6b48b6916cb043dab53a540b7d444f235248377fe1ec0598f9bf74432a949a"
     },
     {
       "id": "fx-128",
       "name": "FX · 128 columns",
       "binary": "web/fx.bin",
       "play": "./?edition=fx&columns=128",
-      "sha256": "220ba5509e908a671cfa10dbe28652921f8dd711fde44dec09f539c388e8693c"
+      "sha256": "cc6b48b6916cb043dab53a540b7d444f235248377fe1ec0598f9bf74432a949a"
     },
     {
       "id": "fx-192",
       "name": "FX · 192 columns",
       "binary": "web/fx.bin",
       "play": "./?edition=fx&columns=192",
-      "sha256": "220ba5509e908a671cfa10dbe28652921f8dd711fde44dec09f539c388e8693c"
+      "sha256": "cc6b48b6916cb043dab53a540b7d444f235248377fe1ec0598f9bf74432a949a"
     },
     {
       "id": "fx-256",
       "name": "FX · 256 columns",
       "binary": "web/fx.bin",
       "play": "./?edition=fx&columns=256",
-      "sha256": "220ba5509e908a671cfa10dbe28652921f8dd711fde44dec09f539c388e8693c"
+      "sha256": "cc6b48b6916cb043dab53a540b7d444f235248377fe1ec0598f9bf74432a949a"
     }
   ]
 }

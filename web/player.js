@@ -38,9 +38,10 @@ const variants = new Map([
 ]);
 const [fxPath, fxLabel] = variants.get(detail) || ["web/fx.bin", ""];
 const classicRom = classic ? "release/sluice-of-life-mmc" + edition.slice(-1) + "-optimized.nes" : "";
-const romUrl = classic ? classicRom : fx ? fxPath + "?v=shade1" : experiment ? "web/experimental-packer.bin?v=d29188d349f4" : enhanced
-  ? "release/sluice-of-life-mmc5.nes?v=88fc5c9172da"
-  : "release/sluice-of-life.nes?v=94704c4a1f53";
+const romPath = classic ? classicRom : fx ? fxPath : experiment ? "web/experimental-packer.bin" : enhanced
+  ? "release/sluice-of-life-mmc5.nes"
+  : "release/sluice-of-life.nes";
+const romUrl = romPath + "?v=guide1";
 if (enhanced) {
   document.querySelector("#edition").textContent = adaptiveFX ? "Adaptive FX · 30 FPS target" : fx ? "FX simulation · " + width + " rays" : experiment ? "Tile packer simulation" : "MMC5";
   if (fx && fxLabel) document.querySelector("#edition").textContent += " · " + fxLabel;
@@ -69,6 +70,7 @@ if (enhanced) {
     reel.href = experiment ? "media/packer-simulation.mp4" : "media/mmc5.mp4";
     reel.textContent = experiment ? "Watch the tile packer reel" : "Watch the MMC5 reel";
   }
+  reel.href = reel.getAttribute("href") + "?v=guide1";
 }
 let rom;
 let player;
@@ -93,7 +95,7 @@ const hints = [
   "Spillway · Go under the bridge, open the gate, then loop left onto the deck.",
   "Floodgate · Press Use (Z) to swing the gate clear, then walk through.",
   "Mirror · Spot the drone, move forward, then turn right for a direct shot.",
-  "Lift · Turn slightly right and board. Press Use (Z) and fire on the way down.",
+  "Lift · Turn slightly right and board. Press Use (Z), then tap Fire when B FIRE appears.",
   "Shutter · Close the window with Use (Z).",
   "Stairs · Walk forward down the steps. Turn around to climb back up."
 ];
@@ -101,11 +103,20 @@ const hints = [
 const runHints = [
   "Bridge · Loop around the east ramp, then cross onto the deck.",
   "Floodgate · Follow the spillway down, open the gate and pass through.",
-  "Mirror · Leave the deck by the west ramp. Approach the mirror from the north.",
-  "Lift · Return north via the stairs, head west and board the lift. Fire on the way down.",
+  "Mirror · Follow the yellow stripe west. Turn right down the ramp, then right again at the landing.",
+  "Lift · Head north via the stairs, then west. Board the lift and press Use. Tap Fire when B FIRE appears.",
   "Shutter · Head north from the drone, then west to the window. Close it to power the lift.",
   "Stairs · Ride the lift back up, head north, then go east to the stairs and descend."
 ];
+
+// The ROM stores an offset into the eight-character HUD strings in $D2.
+const checkpointPrompts = {
+  40: "Target in range. Fire now.",
+  56: "Lift · Press Use to ride.",
+  64: "Lift · Wait for B FIRE, then tap Fire.",
+  112: "Mirror · Turn north down the west ramp. Follow the stripe to the landing.",
+  120: "Mirror · Turn east at the landing, then right into the mirror corridor."
+};
 
 function showCheckpoint() {
   if (!running) return;
@@ -120,10 +131,11 @@ function showCheckpoint() {
   const next = document.querySelector('[data-button="SELECT"]');
   next.hidden = Boolean(run);
   startRun.textContent = mem[0xcb] === 2 ? "Retry" : "Start run";
+  const prompt = checkpointPrompts[mem[0xd2]];
   const message = mem[0xcb] === 2
     ? complete === 63 ? (run && !mem[0xda] ? "All six lamps are lit. Walk through the opening at the foot of the stairs." : "All six goals complete.")
     : !run && complete & (1 << mem[0xa8]) ? "Lamp lit. Press N or tap Scenes for the next scene."
-    : (run ? runHints : hints)[mem[0xa8]] || "Playing."
+    : prompt || (run ? runHints : hints)[mem[0xa8]] || "Playing."
     : "Press Enter or Start run. To try a single encounter, press N or tap Scenes.";
   if (status.textContent !== message) status.textContent = message;
 }

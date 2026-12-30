@@ -28,15 +28,15 @@ function addGroup(title, builds) {
     shot.append(image);
     const actions = document.createElement("div");
     actions.className = "actions";
-    actions.append(link("Play", build.play), link("Gameplay video", `media/builds/${build.id}/gameplay.mp4`));
+    actions.append(link("Play", build.play), link("Gameplay video", `media/builds/${build.id}/gameplay.mp4?v=guide1`));
     card.append(shot, name, actions);
     grid.append(card);
     const show = () => {
       const scene = picker.selectedOptions[0].text;
       const file = `media/builds/${build.id}/${picker.value}.png`;
       image.alt = `${build.name} · ${scene}`;
-      image.src = file;
-      shot.href = file;
+      image.src = file + "?v=guide1";
+      shot.href = image.src;
     };
     show();
     picker.addEventListener("change", show);
@@ -46,7 +46,7 @@ function addGroup(title, builds) {
 }
 
 async function loadGallery() {
-  const response = await fetch("media/builds/gallery.json?v=classic1");
+  const response = await fetch("media/builds/gallery.json?v=guide1");
   if (!response.ok) throw Error("Gallery unavailable");
   const { poses, builds } = await response.json();
   for (const pose of poses) picker.add(new Option(pose, pose.toLowerCase().replaceAll(" ", "-")));
