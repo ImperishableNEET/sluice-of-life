@@ -2,8 +2,9 @@
 // program SRAM, vector ROM, column DMA and banked background tile RAM.
 function installFX(nes,rom,width,ratio=6) {
   const rows=rom[32788]===64?64:32, texture=rom[32789]===1;
-  const circuit=texture && rows===64 && rom[32790]===67 && (rom[32791]===68 || rom[32791]===83);
-  const streaming=circuit && rom[32791]===83;
+  const circuit=texture && rows===64 && rom[32790]===67 && [68,83,82].includes(rom[32791]);
+  const stepping=circuit && rom[32791]===82;
+  const streaming=circuit && (rom[32791]===83 || stepping);
   const group=rows/16;
   const adaptive=width==="adaptive";
   if(adaptive) width=96;
@@ -54,10 +55,45 @@ function installFX(nes,rom,width,ratio=6) {
       if(++streak>=4){ next=higher; streak=0; }
     } else streak=0;
   }
+  // Blocking 8.8 ray unit. Port access is charged separately by the CPU.
+  // The registers retain both coordinates and deltas until the next
+  // column or an explicit reload after a software mirror transformation.
+  let rx,ry,vx,vy;
+  function beginRay(){
+    const i=4*(ram[2]*width+ram[5]);
+    rx=ram[0]<<8;
+    ry=ram[1]<<8;
+    vx=vectors[i]|vectors[i+1]<<8;
+    vy=vectors[i+2]|vectors[i+3]<<8;
+    ram[0x25]=vx; ram[0x24]=vx>>8;
+    ram[0x27]=vy; ram[0x26]=vy>>8;
+    cpu.cycles+=2+4+8+4; // arm/address, four SRAM reads, four ROM reads, four stores
+  }
+  function reloadRay(){
+    rx=ram[0x20]<<8|ram[0x22];
+    ry=ram[0x21]<<8|ram[0x23];
+    vx=ram[0x24]<<8|ram[0x25];
+    vy=ram[0x26]<<8|ram[0x27];
+    cpu.cycles+=2+8; // arm/address and eight SRAM reads
+  }
+  function advanceRay(count){
+    rx=(rx+vx)&65535;
+    ry=(ry+vy)&65535;
+    ram[0x20]=rx>>8; ram[0x22]=rx;
+    ram[0x21]=ry>>8; ram[0x23]=ry;
+    cpu.cycles+=1+2+4; // arm, two 16-bit adds, four SRAM stores
+    if(count){
+      const points=(ram[0xac]|ram[0xad]<<8)+1;
+      ram[0xac]=points; ram[0xad]=points>>8;
+      cpu.cycles+=2+1+2; // read, increment, write the BSP sample counter
+    }
+    return ry>>8;
+  }
   cpu.mem=ram;
   cpu.resetPending=cpu.prevNeedNmi=cpu.prevRunIrq=false;
   cpu.read=function(a){
     this.cycles++;
+    if(stepping && (a===0x5616 || a===0x5617)) return advanceRay(a===0x5616);
     if(a>=0x5600 && a<0x5604){
       this.cycles++; // slower vector ROM
       return vectors[4*(ram[2]*width+ram[5])+a-0x5600];
@@ -144,6 +180,8 @@ function installFX(nes,rom,width,ratio=6) {
       }
     } else if(circuit && a===0x5612) solid(v);
     else if(circuit && a===0x5613) mapped(v);
+    else if(stepping && a===0x5614) beginRay();
+    else if(stepping && a===0x5615) reloadRay();
     else ram[a]=v;
   };
   const Tile=nes.rom.vromTile[0][0].constructor;

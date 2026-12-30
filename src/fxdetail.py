@@ -215,3 +215,28 @@ uv_y:
   RTS
 """)
     return source
+
+def ray_stepper(source):
+    """Replace the two identical 8.8 additions and keep BSP decisions on the CPU."""
+    def replace(start, stop, code):
+        nonlocal source
+        i=source.index(start)
+        j=source.index(stop,i+len(start))
+        source=source[:i]+code+'\n'+source[j:]
+
+    replace("fx_column:", "  JSR @trace", "fx_column:\n  STA $5614")
+    replace("trace:\n  LDA $00\n  STA $20", "  STA $28", "trace:\n  LDA #$00")
+    replace("ray_step:\n  LDA $22", "classic_ray_point:", "ray_step:\n  LDA $5616")
+    # The deck path only counts a sample on exit. Keep this increment
+    # on the cold path so ordinary steps fall straight through to BSP.
+    replace("deck_step:\n  LDA $22", "  CMP #$40", "deck_step:\n  LDA $5617")
+    replace("deck_leave:", "deck_inside:", """deck_leave:
+  INC $AC
+  BNE @deck_dispatch
+  INC $AD
+deck_dispatch:
+  JMP @classic_ray_point""")
+    replace("  SBC $67\n  STA $26", "  JMP @next_point", """  SBC $67
+  STA $26
+  STA $5615""")
+    return source

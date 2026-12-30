@@ -77,7 +77,7 @@ def logo_tiles(frame):
                     for y in range(0, 24, 8) for x in range(0, 224, 8))
 
 
-def build(distance, output, mmc5=False, packer=False, fx=False, rows=32, texture=False, skip=False, visibility=False, circuit=False, stream=False):
+def build(distance, output, mmc5=False, packer=False, fx=False, rows=32, texture=False, skip=False, visibility=False, circuit=False, stream=False, ray_step=False):
     source,chr,constants=adaptive_source()
     source=source.replace("  LDA #$88\n  STA $2000\nrestart:","  JMP @controls_card\nrestart:",1)
     source=source.replace("  LDA #$01\n  STA $4015","  LDA #$0F\n  STA $4015\n  LDA #0\n  STA $4001\n  STA $4005\n  STA $4008\n  STA $400C",1)
@@ -498,6 +498,9 @@ face_end:
     if circuit:
         from fxdetail import drawing_circuit
         source=drawing_circuit(source)
+    if ray_step:
+        from fxdetail import ray_stepper
+        source=ray_stepper(source)
     code,labels=assemble(source,constants)
     assert len(code)<0x3ffa
     if mmc5:
@@ -516,7 +519,7 @@ face_end:
         if texture or rows==64:
             prg=prg[:32772]+bytes([rows,int(texture)])+prg[32774:]
     if circuit:
-        prg=prg[:32774]+(b'CS' if stream else b'CD')+prg[32776:]
+        prg=prg[:32774]+(b'CR' if ray_step else b'CS' if stream else b'CD')+prg[32776:]
     if texture:
         from fxdetail import install_tables
         prg=install_tables(prg,rows)
@@ -538,7 +541,12 @@ if __name__=="__main__":
     parser.add_argument("--visibility",action="store_true",help="Cull spans covered by the bridge before shading")
     parser.add_argument("--circuit",action="store_true",help="Use the 64-row combined FX build with column drawing hardware")
     parser.add_argument("--stream",action="store_true",help="Overlap tile conversion with the next columns on the FX drawing circuit")
+    parser.add_argument("--ray-step",action="store_true",help="Stream tiles and advance 8.8 rays in cartridge hardware")
     args=parser.parse_args()
+    if args.ray_step:
+        args.stream=True
+        if args.output is None:
+            args.output=ROOT.parent/"build"/"step.bin"
     if args.stream:
         args.circuit=True
         if args.output is None:
@@ -555,7 +563,7 @@ if __name__=="__main__":
     if (args.rows==64 or args.texture) and not args.fx:
         parser.error("detail options require --fx")
     if args.fx:
-        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True,rows=args.rows,texture=args.texture,skip=args.skip_hidden,visibility=args.visibility,circuit=args.circuit,stream=args.stream)
+        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True,rows=args.rows,texture=args.texture,skip=args.skip_hidden,visibility=args.visibility,circuit=args.circuit,stream=args.stream,ray_step=args.ray_step)
         raise SystemExit(0)
     if args.packer:
         args.mmc5=True

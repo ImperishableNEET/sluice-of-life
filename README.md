@@ -55,6 +55,34 @@ Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 colum
 
 The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
 
+#### Hardware ray stepping
+
+[Play adaptive FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=step) · [Watch the comparison](media/fx-step.mp4) · [Benchmark data](benchmarks/fx-step.json)
+
+The simulated cartridge held **30.05 FPS** across all eight poses, the moving bridge crossing and the spillway descent. Each new view arrived after two NTSC refreshes. Both builds use the same 10.74 MHz FX clock, 64 vertical samples, adaptive 64/96/128 rays and the standard 18-step bridge range.
+
+| Pose | Streaming FPS | Ray stepping FPS | Streaming rays | Stepping rays |
+| --- | ---: | ---: | ---: | ---: |
+| Spillway head | 28.05 | 30.05 | 64 | 64 |
+| Under the bridge | 30.05 | 30.05 | 96 | 128 |
+| On the bridge | 29.83 | 30.05 | 64 | 64 |
+| Floodgate shut | 30.05 | 30.05 | 128 | 128 |
+| Floodgate open | 30.05 | 30.05 | 96 | 96 |
+| Mirror and reflected drone | 30.05 | 30.05 | 96 | 96 |
+| Lift at the upper dock | 30.05 | 30.05 | 128 | 128 |
+| Window shutter | 30.05 | 30.05 | 64 | 96 |
+| **Mean FPS** | **29.77** | **30.05** | | |
+| Moving crossing | 28.62 | 30.05 | 64 | 64 |
+| Moving descent | 30.05 | 30.05 | 64 | 64 |
+
+The new build met the two-refresh deadline on all 1,080 stationary intervals, all ten crossing steps and all 15 steps down the spillway. The previous build missed it 18 times at the spillway head, twice on the deck and once during the crossing. The longest crossing gap fell from 49.92 to 33.28 ms. The first step appeared one refresh later, so both runs took 366 ms from input to the far end. At the optional 28-step range, looking along the deck averaged 29.90 FPS.
+
+The [ray unit](web/fx.js) holds the 8.8 coordinates and direction for one column. The FX CPU still handles BSP decisions and reflection. The model charges port instructions plus 18 chip clocks to start a column, 10 to reload after a reflection and 7 per step. Ordinary steps add 5 clocks for the sample counter. The hidden deck path counts on exit. These are simulated timings in JSNES with the FX extension.
+
+Both builds completed the six lamps, exit and Retry. All 11 crossing views and 4,506 fixed-width tile and attribute comparisons matched. Of the 31 gameplay stills, only the open shutter differed. The extra time allowed 96 rays there instead of 64. The video aligns scene starts and uses the ray stepping build's sound.
+
+Rebuild with `python src/build_showcase_finish.py --ray-step` and run the capture below with `SLUICE_FX=adaptive` and `SLUICE_ROM` set to the absolute path to `build/step.bin`. The capture records presentation intervals for each pose, the crossing and the uninterrupted descent during the six-lamp run.
+
 #### Column and texture circuit
 
 [Play streaming FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=stream) · [Play blocking FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=circuit) · [Watch the comparison](media/fx-circuit.mp4) · [Benchmark data](benchmarks/fx-circuit.json)

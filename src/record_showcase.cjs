@@ -56,7 +56,7 @@ async function run() {
   const dynamic=process.env.SLUICE_FX==="adaptive";
   const fx=dynamic?"adaptive":Number(process.env.SLUICE_FX||0);
   if(fx) require("../web/fx.js")(nes,rom,fx);
-  const cpu=nes.cpu;
+  let cpu=nes.cpu;
   let mem=cpu.mem;
   const state=()=>({
     chapter:mem[0xa8], x:mem[0], y:mem[1], heading:mem[2], floor:mem[3],
@@ -66,6 +66,9 @@ async function run() {
     columns:dynamic?nes.mmap.fxWidth:fx|| (adaptive?(mem[0xb4]?48:32):format==="middle"?48:format==="classic"?32:64)
   });
   const crossing=[];
+  const descent=[];
+  let descentStart;
+  let descending=false;
   let crossingActive=false;
   let crossingStart;
   let timings=[];
@@ -73,31 +76,37 @@ async function run() {
   let visibleColumns=32;
   let queued;
   const foley={liftMotor:0,liftDock:0,gateRatchet:0,gateLatch:0,shutter:0};
-  const originalWrite = cpu.write;
-  cpu.write=function(address,value) {
-    if (address===0x4008 && value===0x3f) foley.liftMotor++;
-    if (address===0x4006 && value===0x71) foley.liftDock++;
-    if (address===0x400e && value===9) foley.gateRatchet++;
-    if (address===0x400e && value===12) foley.gateLatch++;
-    if (address===0x4006 && value===0xbd) foley.shutter++;
-    if (address===0xa9 && value!==mem[address]) drawStart=this.cycles;
-    if (address===0xaa && value!==mem[address] && drawStart!==undefined) {
-      timings.push({
-        ...state(), columnWrites:nes.mmap.fxColumnWrites, cycles:this.cycles-drawStart, points:mem[0xaf]|(mem[0xb0]<<8)
-      });
-    }
-    if (address===0x40 && value>0 && mem[0x40]===0) queued=timings.at(-1);
-    if (address===0x46 && value!==mem[0x46] && queued) {
-      queued.presentedAt=this.cycles;
-      if(dynamic) assert.equal(queued.columns,nes.mmap.fxVisible);
-      if(crossingActive && queued.heading===32 && queued.floor===72 && queued.x<=211 && queued.x>=181){
-        crossing.push({...queued,frame:frames});
+  function observeWrites() {
+    const originalWrite = cpu.write;
+    cpu.write=function(address,value) {
+      if (address===0x4008 && value===0x3f) foley.liftMotor++;
+      if (address===0x4006 && value===0x71) foley.liftDock++;
+      if (address===0x400e && value===9) foley.gateRatchet++;
+      if (address===0x400e && value===12) foley.gateLatch++;
+      if (address===0x4006 && value===0xbd) foley.shutter++;
+      if (address===0xa9 && value!==mem[address]) drawStart=this.cycles;
+      if (address===0xaa && value!==mem[address] && drawStart!==undefined) {
+        timings.push({
+          ...state(), columnWrites:nes.mmap.fxColumnWrites, cycles:this.cycles-drawStart, points:mem[0xaf]|(mem[0xb0]<<8)
+        });
       }
-      visibleColumns=queued.columns;
-      queued=undefined;
-    }
-    return originalWrite.call(this,address,value);
-  };
+      if (address===0x40 && value>0 && mem[0x40]===0) queued=timings.at(-1);
+      if (address===0x46 && value!==mem[0x46] && queued) {
+        queued.presentedAt=this.cycles;
+        if(dynamic) assert.equal(queued.columns,nes.mmap.fxVisible);
+        if(crossingActive && queued.heading===32 && queued.floor===72 && queued.x<=211 && queued.x>=181){
+          crossing.push({...queued,frame:frames});
+        }
+        if (descending && queued.heading===16 && queued.x===181 && queued.y>=28 && queued.y<=73) {
+          descent.push({...queued,frame:frames});
+        }
+        visibleColumns=queued.columns;
+        queued=undefined;
+      }
+      return originalWrite.call(this,address,value);
+    };
+  }
+  observeWrites();
 
   function tick(count) {
     for (let i=0;i<count;i++) nes.frame();
@@ -177,6 +186,9 @@ async function run() {
         v.cast===mode&&v.gate===start.gate&&v.shutter===start.shutter&&v.floor===start.floor));
       const endTimes=samples.map((v)=>v.presentedAt).filter(Number.isFinite);
       if(dynamic) assert.equal(endTimes.length,samples.length);
+      const gaps=endTimes.slice(1).map((time,i)=>Math.round((time-endTimes[i])/29780.5));
+      const refreshIntervals={};
+      for (const gap of gaps) refreshIntervals[gap]=(refreshIntervals[gap]||0)+1;
       const avg=(k)=>samples.reduce((sum,v)=>sum+v[k],0)/samples.length;
       const period=(endTimes.at(-1)-endTimes[0])/(endTimes.length-1);
       const method=fx?"fx"+fx:adaptive?"adaptive32-48":format==="middle"?"fixed48":
@@ -184,7 +196,7 @@ async function run() {
       const framesByColumns=Object.fromEntries((dynamic?[64,96,128]:fx?[fx]:[32,48,64]).map((width)=>
         [width,samples.filter(v=>v.columns===width).length]));
       console.log(name,method,(1789773/period).toFixed(2),framesByColumns);
-      measurements.push({name, mode:method, pose:start, n:samples.length, framesByColumns,
+      measurements.push({name, mode:method, pose:start, n:samples.length, framesByColumns, refreshIntervals,
           ...(fx ? {columnWrites:Math.round(avg("columnWrites"))} : {}),
           coreWindowCycles:Math.round(avg("cycles")), raySamples:Math.round(avg("points")),
           viewsPerSecond:Number((1789773/period).toFixed(2))});
@@ -379,6 +391,11 @@ async function run() {
     nes.loadROM(rom);
     if (packer) require("../web/packer.js")(nes);
     if(fx) require("../web/fx.js")(nes,rom,fx);
+    if (dynamic && cpu!==nes.cpu) {
+      cpu=nes.cpu;
+      queued=undefined;
+      observeWrites();
+    }
     mem=nes.cpu.mem;
     tick(25);
     press("START",()=>mem[0xcb]===2,25);
@@ -392,7 +409,14 @@ async function run() {
     hold("SELECT",1);
     tick(30);
     assert.equal(state().chapter,1,"Select must leave Run in place");
+    // Time one uninterrupted descent during the full six-lamp run.
+    descending=dynamic;
+    if (descending) descentStart=cpu.cycles;
     move(s=>s.y>=88);
+    descending=false;
+    if (dynamic) {
+      assert.deepEqual(descent.map(v=>v.y),Array.from({length:16},(_,i)=>28+i*3));
+    }
     press(polished?"A":"B",s=>s.gateTarget===12);
     until(s=>s.gate===12);
     move(s=>s.y>=118);
@@ -461,7 +485,7 @@ async function run() {
   audio.forEach((value,i)=>pcm.writeInt16LE(value,i*2));
   fs.writeFileSync(path.join(folder,"audio.s16"),pcm);
   fs.writeFileSync(path.join(folder,"showcase.json"),JSON.stringify({
-    frames, marks, crossing, crossingStart, measurements, displayedModes, distanceTest, foley, clockHz:1789773
+    frames, marks, crossing, crossingStart, descent, descentStart, measurements, displayedModes, distanceTest, foley, clockHz:1789773
   },null,2));
   console.table(measurements.map(({name,mode,coreWindowCycles,raySamples,viewsPerSecond})=>
     ({name,mode,coreWindowCycles,raySamples,viewsPerSecond})));
