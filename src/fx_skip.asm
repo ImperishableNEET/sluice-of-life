@@ -157,6 +157,7 @@ deck_no_stripe:
 deck_keep_floor:
   LDA $2C
   STA $2D
+deck_advance:
   INC $29
   LDA $29
   CMP $BE
@@ -164,3 +165,98 @@ deck_keep_floor:
   JMP @deck_step
 deck_end:
   JMP @range_end
+
+; Combined visibility and ray skip only. fxdetail.py inserts the shared
+; ray step, ceiling and advance blocks from above into this path.
+cache_deck:
+  ; Only the initial uninterrupted run over the stairs or spillway is
+  ; eligible. Cache the two slab edges once per view in private FX RAM
+  ; $0760..$077B / $0780..$079B, following the ceiling at $0740..$075B.
+  LDA $03
+  CMP #@bridge_roof
+  BNE @deck_disable
+  LDA $50
+  CMP #$6A
+  BNE @deck_disable
+  LDA $4A
+  CMP #$68
+  BNE @deck_disable
+  LDX #$80
+deck_cache_depth:
+  STX $29
+  LDA #@bridge_roof
+  JSR @project
+  STA $06E0,X
+  LDA #$40
+  JSR @project
+  STA $0700,X
+  INX
+  CPX $BE
+  BCC @deck_cache_depth
+  LDA #<@deck_step
+  LDX #>@deck_step
+  JMP @deck_select
+deck_disable:
+  LDA #<@ray_step
+  LDX #>@ray_step
+deck_select:
+  STA @deck_low
+  STX @deck_high
+  RTS
+
+; [ray step]
+deck_inside:
+  ; If the first visible slab leaves a gap below, its floor can show.
+  ; Resume normal processing at that sample. Once the bottom reaches
+  ; row 64 all later floors stay behind the accumulated opaque deck.
+  LDX $29
+  LDY $0700,X
+  CPY #$40
+  BEQ @deck_bottom_full
+  LDA $52
+  BEQ @deck_leave
+deck_bottom_full:
+  LDA $06E0,X
+  STA $53
+  CPY $53
+  BEQ @deck_cached_floor
+  STA $51
+  LDA #$40
+  STA $52
+  LDA $21
+  CMP #$46
+  BCC @deck_cached_floor
+  CMP #$4D
+  BCS @deck_cached_floor
+  LDA $53
+  STA $C5
+  CPY $C6
+  BCC @deck_cached_floor
+  STY $C6
+deck_cached_floor:
+  ; Every floor here is at most 24, below the slab bottom at 64.
+  ; The bottom recedes monotonically, so earlier floors never clip it.
+  ; Preserve the floor edge and height for the first ordinary sample.
+  LDY $21
+  LDA $20
+  CMP #$A0
+  BCC @deck_cached_stairs
+  LDA @spillway_height,Y
+  BCS @deck_cached_height
+deck_cached_stairs:
+  LDA @stair_height,Y
+deck_cached_height:
+  STA $2D
+  SEC
+  SBC $50
+  TAY
+  LDA ($28),Y
+  SEC
+  SBC $3B
+  CMP $2B
+  BCS @deck_visible
+  STA $2B
+  JMP @deck_visible
+; [ceiling]
+deck_ceiling_done:
+; [advance]

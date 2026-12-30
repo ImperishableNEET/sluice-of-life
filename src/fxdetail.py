@@ -89,8 +89,30 @@ def install_tables(prg,rows):
             put(0xbc00+512*axis+256*neg,(dist(i) for i in range(256)))
     return bytes(rom)
 
-def skip_hidden(source):
+def skip_hidden(source, visibility=False):
     from pathlib import Path
+    program = Path(__file__).with_name("fx_skip.asm").read_text()
+    split = program.index("cache_deck:")
+    standalone, combined = program[:split], program[split:]
+    source = source.replace("  INC $AC\n  BNE @classic_ray_point", "count_sample:\n  INC $AC\n  BNE @classic_ray_point", 1)
+    if visibility:
+        # Choose the first step once per frame. After leaving the covered
+        # region, continue_ray goes straight to the ordinary tracer.
+        source = source.replace("  JSR @cache_ceiling\nfx_column:", "  JSR @cache_ceiling\n  JSR @cache_deck\nfx_column:", 1)
+        source = source.replace("ray_step:\n", """  .byte $4C
+deck_low:
+  .byte $00
+deck_high:
+  .byte $00
+ray_step:
+""", 1)
+        def block(start, end):
+            i = standalone.index(start + ":")
+            return standalone[i:standalone.index(end + ":", i)]
+        combined = combined.replace("; [ray step]", block("deck_step", "deck_inside"))
+        combined = combined.replace("; [ceiling]", block("deck_visible", "deck_ceiling_done"))
+        combined = combined.replace("; [advance]", standalone[standalone.index("deck_advance:"):])
+        return source + "\n" + combined
     # The first visible slab goes through the usual clipping and trim path.
     # Only subsequent points can use the covered-floor loop.
     # The FX CPU executes from private writable SRAM. Select the branch
@@ -113,8 +135,7 @@ deck_low:
   .byte $00
 deck_high:
   .byte $00""", 1)
-    source = source.replace("  INC $AC\n  BNE @classic_ray_point", "count_sample:\n  INC $AC\n  BNE @classic_ray_point", 1)
-    return source + "\n" + Path(__file__).with_name("fx_skip.asm").read_text()
+    return source + "\n" + standalone
 
 def visible_spans(source):
     from pathlib import Path

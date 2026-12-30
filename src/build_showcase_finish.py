@@ -491,7 +491,7 @@ face_end:
         source=adapt(source,rows,texture)
     if skip:
         from fxdetail import skip_hidden
-        source=skip_hidden(source)
+        source=skip_hidden(source, visibility)
     if visibility:
         from fxdetail import visible_spans
         source=visible_spans(source)

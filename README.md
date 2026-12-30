@@ -55,6 +55,29 @@ Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 colum
 
 The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
 
+#### Combined bridge renderer
+
+[Play the combined version](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=combined) · [Watch the four-way comparison](media/fx-combined.mp4) · [Full benchmark](benchmarks/fx-combined.json)
+
+The combined build caches the bridge's upper and lower edges by depth once per view. It skips covered geometry along the initial stretch of each ray and returns to the ordinary tracer when the ray leaves the deck region. The visibility pass clips hidden spans before painting. The first combination reached 21.85 FPS on the deck. Caching the edges raised it to 23.77 FPS.
+
+| Pose | Shaded | Ray skip | Visibility | Combined |
+| --- | ---: | ---: | ---: | ---: |
+| Spillway head | 21.69 | 21.83 | 21.61 | 21.61 |
+| Under the bridge | 30.05 | 30.05 | 30.05 | 30.05 |
+| On the bridge | 20.79 | 21.16 | 21.46 | 23.77 |
+| Floodgate shut | 30.05 | 30.05 | 30.05 | 30.05 |
+| Floodgate open | 30.05 | 30.05 | 30.05 | 30.05 |
+| Mirror and reflected drone | 28.27 | 28.27 | 28.15 | 28.15 |
+| Lift at the upper dock | 30.05 | 30.05 | 30.05 | 30.05 |
+| Window shutter | 26.81 | 26.81 | 26.69 | 26.69 |
+| **Mean FPS** | **27.22** | **27.28** | **27.26** | **27.55** |
+| **Moving crossing FPS** | **20.03** | **20.72** | **20.03** | **23.11** |
+
+All runs used the same 10.74 MHz FX simulation and adaptive 64/96/128 rays with 64 vertical samples. Every benchmark pose settled at 64 rays. The deck took 72,381 host cycles per view, down from 83,300. The separate downward view from the deck reached 29.90 FPS at the same 18-step range. Input to the far end of the crossing took 449 ms with both passes and 532 ms with the shaded reference. The game advances movement on render updates, so faster drawing also speeds up walking. Timings are from one run per build.
+
+All four runs matched at 11 crossing positions and 31 captured stills and passed the six lamps, exit and Retry. The combined renderer also matched the shaded version in 2,940 deck views and five smaller sweeps of 288 views each across different widths and ranges. The video aligns encounter starts and uses the combined run's sound. To rebuild, use `--fx --rows 64 --texture --skip-hidden --visibility` and capture with `SLUICE_FX=adaptive`.
+
 #### Visibility before painting
 
 [Play the visibility experiment](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=visibility) · [Watch the comparison](media/fx-visibility.mp4) · [Measurements](benchmarks/fx-visibility.json)
