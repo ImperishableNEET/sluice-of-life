@@ -83,7 +83,7 @@ async function run() {
     if (address===0xa9 && value!==mem[address]) drawStart=this.cycles;
     if (address===0xaa && value!==mem[address] && drawStart!==undefined) {
       timings.push({
-        ...state(), cycles:this.cycles-drawStart, points:mem[0xaf]|(mem[0xb0]<<8)
+        ...state(), columnWrites:nes.mmap.fxColumnWrites, cycles:this.cycles-drawStart, points:mem[0xaf]|(mem[0xb0]<<8)
       });
     }
     if (address===0x40 && value>0 && mem[0x40]===0) queued=timings.at(-1);
@@ -185,6 +185,7 @@ async function run() {
         [width,samples.filter(v=>v.columns===width).length]));
       console.log(name,method,(1789773/period).toFixed(2),framesByColumns);
       measurements.push({name, mode:method, pose:start, n:samples.length, framesByColumns,
+          ...(fx ? {columnWrites:Math.round(avg("columnWrites"))} : {}),
           coreWindowCycles:Math.round(avg("cycles")), raySamples:Math.round(avg("points")),
           viewsPerSecond:Number((1789773/period).toFixed(2))});
     }

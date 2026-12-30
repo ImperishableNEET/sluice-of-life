@@ -77,7 +77,7 @@ def logo_tiles(frame):
                     for y in range(0, 24, 8) for x in range(0, 224, 8))
 
 
-def build(distance, output, mmc5=False, packer=False, fx=False, rows=32, texture=False, skip=False):
+def build(distance, output, mmc5=False, packer=False, fx=False, rows=32, texture=False, skip=False, visibility=False):
     source,chr,constants=adaptive_source()
     source=source.replace("  LDA #$88\n  STA $2000\nrestart:","  JMP @controls_card\nrestart:",1)
     source=source.replace("  LDA #$01\n  STA $4015","  LDA #$0F\n  STA $4015\n  LDA #0\n  STA $4001\n  STA $4005\n  STA $4008\n  STA $400C",1)
@@ -492,6 +492,9 @@ face_end:
     if skip:
         from fxdetail import skip_hidden
         source=skip_hidden(source)
+    if visibility:
+        from fxdetail import visible_spans
+        source=visible_spans(source)
     code,labels=assemble(source,constants)
     assert len(code)<0x3ffa
     if mmc5:
@@ -527,13 +530,16 @@ if __name__=="__main__":
     parser.add_argument("--rows",type=int,choices=[32,64],default=32)
     parser.add_argument("--texture",action="store_true")
     parser.add_argument("--skip-hidden",action="store_true")
+    parser.add_argument("--visibility",action="store_true",help="Cull spans covered by the bridge before shading")
     args=parser.parse_args()
+    if args.visibility and not (args.fx and args.texture and args.rows==64):
+        parser.error("--visibility requires --fx --texture --rows 64")
     if args.skip_hidden and not (args.fx and args.texture and args.rows==64):
         parser.error("--skip-hidden requires --fx --texture --rows 64")
     if (args.rows==64 or args.texture) and not args.fx:
         parser.error("detail options require --fx")
     if args.fx:
-        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True,rows=args.rows,texture=args.texture,skip=args.skip_hidden)
+        build(args.bridge_distance,args.output or ROOT.parent/"build"/"fx.bin",mmc5=True,fx=True,rows=args.rows,texture=args.texture,skip=args.skip_hidden,visibility=args.visibility)
         raise SystemExit(0)
     if args.packer:
         args.mmc5=True

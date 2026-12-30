@@ -115,3 +115,32 @@ deck_high:
   .byte $00""", 1)
     source = source.replace("  INC $AC\n  BNE @classic_ray_point", "count_sample:\n  INC $AC\n  BNE @classic_ray_point", 1)
     return source + "\n" + Path(__file__).with_name("fx_skip.asm").read_text()
+
+def visible_spans(source):
+    from pathlib import Path
+    # Slab coverage only grows. Preserve the logical floor edge even if
+    # the entire newly exposed strip is already behind the slab.
+    i=source.index('floor_visible:\n')+len('floor_visible:\n')
+    source=source[:i]+"""  CMP $51
+  BCC @shade_floor
+  LDX $52
+  CPX $2B
+  BCC @shade_floor
+  STA $2B
+  JMP @span_done
+shade_floor:
+"""+source[i:]
+    # Terminal faces may change the opening without affecting later hits.
+    for label, target in (('paint_gate:\n  INC $5E', 'gate_bounds'), ('wall:', 'wall_bounds')):
+        i=source.index(label+'\n  LDA $2A\n  CMP $2B',source.index('paint_gate:'))+len(label)+1
+        source=source[:i]+f"""  LDA $52
+  BEQ @{target}
+  JSR @clip_terminal
+{target}:
+"""+source[i:]
+    i=source.index('  LDA $03',source.index('trace_done:'))
+    j=source.index('column_done:',i)
+    source=source[:i]+"  JSR @paint_slab\n"+source[j:]
+    i=source.index('bridge_stripe_pixels:')
+    j=source.index('foley:',i)
+    return source[:i]+Path(__file__).with_name('fx_visibility.asm').read_text()+'\n'+source[j:]

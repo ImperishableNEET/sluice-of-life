@@ -55,6 +55,28 @@ Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 colum
 
 The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
 
+#### Visibility before painting
+
+[Play the visibility experiment](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=visibility) · [Watch the comparison](media/fx-visibility.mp4) · [Measurements](benchmarks/fx-visibility.json)
+
+The [visibility pass](src/fx_visibility.asm) checks the bridge slab against projected floor and wall spans. It skips fully covered floor strips, clips covered edges of terminal faces and paints the stripe and fascia in one pass. A wall split into two openings keeps its continuous texture run. Both builds use adaptive 64/96/128 rays and 64 vertical samples. All eight poses settled at 64 rays. The comparison uses the shaded renderer as its reference, with the earlier hidden-floor ray skip disabled.
+
+| Pose | Shaded FPS | Visibility FPS | Shaded writes | Visibility writes |
+| --- | ---: | ---: | ---: | ---: |
+| Spillway head | 21.69 | 21.61 | 4,516 | 4,372 |
+| Under the bridge | 30.05 | 30.05 | 4,096 | 4,096 |
+| On the bridge | 20.79 | 21.46 | 5,004 | 4,299 |
+| Floodgate shut | 30.05 | 30.05 | 4,096 | 4,096 |
+| Floodgate open | 30.05 | 30.05 | 4,096 | 4,096 |
+| Mirror and reflected drone | 28.27 | 28.15 | 4,772 | 4,772 |
+| Lift at the upper dock | 30.05 | 30.05 | 4,435 | 4,435 |
+| Window shutter | 26.81 | 26.69 | 4,224 | 4,224 |
+| **Mean FPS** | **27.22** | **27.26** | | |
+
+Writes count stores into the chip's working column per view, before tile conversion. The westbound crossing averaged 5,044.4 writes per view with the shaded renderer and 4,252.5 with visibility clipping. Mean render time fell from 86,973 to 83,796 host cycles. Both displayed 20.03 distinct positions per second and completed the crossing in 532.49 ms from input. These are single runs with the same timing method as the hidden-floor experiment below.
+
+Both builds passed the six lamps, exit and restart. All 31 captured stills and 11 crossing views matched. Separate fixed-width comparisons matched 2,940 views on the deck and 378 from underneath. The video aligns scene starts and uses the visibility build's audio. Build with `--fx --rows 64 --texture --visibility` and capture with `SLUICE_FX=adaptive`.
+
 #### Distance shading and hidden floors
 
 [Watch the comparison](media/fx-hidden.mp4) · [Play the shaded renderer](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=both) · [Try the experimental skip](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=skip) · [Measurements](benchmarks/fx-hidden.json)

@@ -63,7 +63,11 @@ function installFX(nes,rom,width,ratio=6) {
     if(texture && ((a>=0x1000&&a<0x8000)||(a>=0xa000&&a<0xc000))) this.cycles++;
     return ram[a];
   };
+  // Diagnostics count writes to the working column, before tile conversion.
+  // This observer runs outside the emulated cycle budget.
+  let columnWrites = 0;
   cpu.write=function(a,v){
+    if (a >= 0x700 && a < 0x700 + rows) columnWrites++;
     this.cycles++;
     if(a===0x5604){
       samples.set(ram.subarray(0x700,0x700+rows),rows*ram[5]);
@@ -104,6 +108,7 @@ function installFX(nes,rom,width,ratio=6) {
     cpu.cycles+=512*(8*group+16+1); // sample reads, pattern bytes, palette
   }
   function start(){
+    columnWrites = 0;
     selectWidth();
     cpu.REG_PC=entry;cpu.REG_SP=255;cpu.cycles=0;
     while(cpu.REG_PC!==end){
@@ -115,6 +120,7 @@ function installFX(nes,rom,width,ratio=6) {
     const cost=Math.ceil(cpu.cycles/ratio);
     ready=host.cycles+cost;
     back.width=width;
+    mapper.fxColumnWrites = columnWrites;
     if(adaptive){
       govern(cost);
       // Wait past the first vblank after a swap, even for very short jobs.
