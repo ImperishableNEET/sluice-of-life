@@ -17,6 +17,8 @@ const detail = new URLSearchParams(location.search).get("detail");
 const variants = new Map([
   ["64", ["web/fx-64.bin", "64 rows"]],
   ["uv", ["web/fx-uv.bin", "32 rows + textures"]],
+  ["circuit", ["web/fx-circuit.bin", "Drawing circuit"]],
+  ["stream", ["web/fx-stream.bin", "Streaming drawing circuit"]],
   ["combined", ["web/fx-combined.bin", "64 rows + textures + both passes"]],
   ["visibility", ["web/fx-visibility.bin", "64 rows + textures + visibility"]],
   ["skip", ["web/fx-skip.bin", "64 rows + textures + deck skip"]],

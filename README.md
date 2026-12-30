@@ -55,6 +55,31 @@ Adaptive FX targets one new view every two NTSC refreshes. It starts at 96 colum
 
 The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 96 columns to 24.53 on the bridge deck. The deck and spillway head still exceeded the time budget at the minimum width. To reproduce the adaptive run, use `SLUICE_FX=adaptive` in the capture command below.
 
+#### Column and texture circuit
+
+[Play streaming FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=stream) · [Play blocking FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=circuit) · [Watch the comparison](media/fx-circuit.mp4) · [Benchmark data](benchmarks/fx-circuit.json)
+
+Both circuits use the combined renderer at the same simulated 10.74 MHz. The FX CPU still traces the rays. The [drawing circuit](web/fx.js) fills solid runs, calculates texture coordinates and draws mapped wall and gate spans. The comparison shows the combined renderer and the streaming circuit at their own speeds with streaming audio.
+
+| Pose | Combined FPS | Blocking FPS | Streaming FPS | Streaming rays |
+| --- | ---: | ---: | ---: | ---: |
+| Spillway head | 21.61 | 26.46 | 28.05 | 64 |
+| Under the bridge | 30.05 | 30.05 | 30.05 | 96 |
+| On the bridge | 23.77 | 27.82 | 29.83 | 64 |
+| Floodgate shut | 30.05 | 30.05 | 30.05 | 128 |
+| Floodgate open | 30.05 | 30.05 | 30.05 | 96 |
+| Mirror and reflected drone | 28.15 | 30.05 | 30.05 | 96 |
+| Lift at the upper dock | 30.05 | 30.05 | 30.05 | 128 |
+| Window shutter | 26.69 | 30.05 | 30.05 | 64 |
+| **Mean FPS** | **27.55** | **29.32** | **29.77** | |
+| **Moving crossing FPS** | **23.11** | **27.32** | **28.62** | 64 |
+
+The stream reached 30.05 FPS looking down the spillway from the deck. Facing along the deck, the benchmark averaged 29.83 FPS. The crossing took 366 ms from input to the far end. Nine of its ten steps took two refreshes each and one took three. The game advances movement with render updates. These timings come from one run per build.
+
+The blocking circuit charges the CPU port instructions plus two setup clocks and one clock per solid sample. A texture command reads 14 descriptor bytes, uses two clocks per ROM read, eight for serial multiply-accumulate and one per SRAM write, plus setup and coordinate calculation. Streaming retains those costs and the 64-clock column transfer. Its independent tile unit starts each group of 16 tiles once all the samples for that group arrive. Each tile costs 49 clocks. The model assumes separate sample and display memory paths, and waits for the final group. Physical timing remains unverified.
+
+All three passed the six lamps, exit and Retry. Both circuits matched all 11 crossing views and 1,566 fixed-width tests each, including 702 views covering all 13 gate angles. Adaptive gameplay stills can differ as the ray count changes. Rebuild with `python src/build_showcase_finish.py --circuit` or `--stream` and capture with `SLUICE_FX=adaptive`.
+
 #### Combined bridge renderer
 
 [Play the combined version](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=combined) · [Watch the four-way comparison](media/fx-combined.mp4) · [Full benchmark](benchmarks/fx-combined.json)

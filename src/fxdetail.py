@@ -165,3 +165,53 @@ shade_floor:
     i=source.index('bridge_stripe_pixels:')
     j=source.index('foley:',i)
     return source[:i]+Path(__file__).with_name('fx_visibility.asm').read_text()+'\n'+source[j:]
+
+def drawing_circuit(source):
+    """Issue blocking draw commands from the combined 64-row FX program."""
+    def replace(start, stop, code):
+        nonlocal source
+        i=source.index(start)
+        j=source.index(stop,i+len(start))
+        source=source[:i]+code+'\n'+source[j:]
+
+    # $5610 and $5611 latch the start and exclusive end. $5612 writes
+    # the ink and starts the fill. Keep the ending Y where callers use it.
+    for label, end in (("ceil_loop","2A"), ("deck_ceiling","2A"),
+                       ("deck_prefix","C5"), ("stripe_run","C6"),
+                       ("deck_run_ink","52"), ("soffit_run","54")):
+        loop=f"""{label}:
+  STA $0700,Y
+  INY
+  CPY ${end}
+  BNE @{label}"""
+        assert loop in source, label
+        source=source.replace(loop, f"""{label}:
+  STY $5610
+  LDY ${end}
+  STY $5611
+  STA $5612""",1)
+    replace("floor_loop:", "span_done:", """  STY $5611
+  LDY $30
+  STY $5610
+  STA $5612
+  STY $2B""")
+    replace("haze_pixels:", "haze_done:", """  STY $5610
+  LDY $2B
+  STY $5611
+  STA $5612""")
+    # The tracer selects the surface. The texture command reads the
+    # existing hit, velocity, depth, opening and eye fields via SRAM DMA.
+    replace("uv_gate:", "cache_deck:", """uv_gate:
+  LDA #$02
+  STA $5613
+  RTS
+uv_x:
+  LDA #$00
+  STA $5613
+  RTS
+uv_y:
+  LDA #$01
+  STA $5613
+  RTS
+""")
+    return source

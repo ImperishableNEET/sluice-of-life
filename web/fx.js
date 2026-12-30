@@ -2,6 +2,8 @@
 // program SRAM, vector ROM, column DMA and banked background tile RAM.
 function installFX(nes,rom,width,ratio=6) {
   const rows=rom[32788]===64?64:32, texture=rom[32789]===1;
+  const circuit=texture && rows===64 && rom[32790]===67 && (rom[32791]===68 || rom[32791]===83);
+  const streaming=circuit && rom[32791]===83;
   const group=rows/16;
   const adaptive=width==="adaptive";
   if(adaptive) width=96;
@@ -43,7 +45,7 @@ function installFX(nes,rom,width,ratio=6) {
   // Predict the next tier from ray cost, excluding fixed tile conversion.
   function govern(cost){
     const higher=width+32;
-    const base=512*(8*group+17)/ratio;
+    const base=(streaming?16:512)*tileCycles/ratio;
     const predicted=base+(cost-base)*higher/width;
     if(cost>53000 && width>64){
       next=width-32;
@@ -66,13 +68,83 @@ function installFX(nes,rom,width,ratio=6) {
   // Diagnostics count writes to the working column, before tile conversion.
   // This observer runs outside the emulated cycle budget.
   let columnWrites = 0;
+  // Optional blocking column unit. FX clocks are charged on top of the
+  // CPU's own port accesses. No CPU or tile DMA overlap is assumed.
+  function solid(ink){
+    const first=ram[0x5610], last=ram[0x5611];
+    if(first>rows || last>rows) throw Error("FX fill bounds");
+    const count=Math.max(0,last-first);
+    cpu.cycles+=2+count; // latch, arm, then one SRAM write per sample
+    ram.fill(ink,0x700+first,0x700+last);
+    columnWrites+=count;
+  }
+  function mapped(face){
+    // SRAM descriptor $20..27, $29..2B, $3B, $50, $56. Two clocks
+    // per data ROM read, including the wait state used by cpu.read.
+    cpu.cycles+=2+14;
+    function lookup(addr){ cpu.cycles+=2; return ram[addr]; }
+    const x=ram[0x20], y=ram[0x21], depth=ram[0x29];
+    const dx=(ram[0x24]<<2 | ram[0x25]>>6)&255;
+    const dy=(ram[0x26]<<2 | ram[0x27]>>6)&255;
+    const first=ram[0x2a], last=ram[0x2b], angle=ram[0x56];
+    if(first>last || last>rows || face>2) throw Error("FX texture bounds");
+    let u, fraction=0;
+    cpu.cycles+=4; // select velocity, normal and material, form addresses
+    if(face===2 && angle!==0 && angle!==12){
+      // Project onto the rotating hinge with the same two ROM pages as uv.asm.
+      u=lookup(0xa000+(angle<<8)+x)+lookup(0xad00+(angle<<8)+y);
+      cpu.cycles++;
+    } else {
+      const alongX=face===0 || (face===2 && angle===12);
+      const normal=alongX?dx:dy, tangent=alongX?dy:dx;
+      const negative=ram[alongX?0x24:0x26]&128;
+      let distance;
+      if(face!==2){
+        distance=lookup((alongX?0xbc00:0xbe00)+(negative?256:0)+(alongX?x:y));
+      } else if(alongX){
+        distance=negative?169-x:x-159;
+      } else {
+        const offset=(y-106)&255;
+        distance=negative?116-y:(offset&128?0:offset);
+      }
+      fraction=lookup(0x1000+((distance&15)<<8)+normal);
+      u=(alongX?y:x)-lookup(0x6000+(fraction<<8)+tangent);
+      if(face===2) u-=angle===0?164:111;
+      cpu.cycles+=4; // plane offset, correction and origin subtraction
+    }
+    const page=0x2000+(face<<12)+(((u>>1)&15)<<8);
+    const step=lookup(0xba00+((4*depth+4-(fraction>>3))&255));
+    let phase=(4*ram[0x50]+(40-ram[0x3b]-first)*step)&255;
+    cpu.cycles+=4+8; // depth/row offsets, 8-bit serial multiply-accumulate
+    const shade=face!==2 && depth>=0x90?1:0;
+    for(let row=first; row<last; row++){
+      ram[0x700+row]=lookup(page+phase)-shade;
+      phase=(phase-step)&255;
+      cpu.cycles++; // SRAM write with shade subtract and phase decrement
+    }
+    columnWrites+=last-first;
+  }
+  // The streaming circuit feeds the tile converter through separate
+  // sample RAM. Each completed tile column queues 16 tiles. The converter
+  // can run while the FX CPU draws later rays into its own working RAM.
+  const tileCycles=8*group+16+1;
+  let tileReady=0, nextTile=0;
   cpu.write=function(a,v){
     if (a >= 0x700 && a < 0x700 + rows) columnWrites++;
     this.cycles++;
     if(a===0x5604){
       samples.set(ram.subarray(0x700,0x700+rows),rows*ram[5]);
       this.cycles+=rows;
-    } else ram[a]=v;
+      if(streaming){
+        const complete=Math.floor((ram[5]+1)*32/width);
+        while(nextTile<complete){
+          tileReady=Math.max(tileReady,this.cycles)+16*tileCycles;
+          nextTile++;
+        }
+      }
+    } else if(circuit && a===0x5612) solid(v);
+    else if(circuit && a===0x5613) mapped(v);
+    else ram[a]=v;
   };
   const Tile=nes.rom.vromTile[0][0].constructor;
   const banks=Array.from({length:3},()=>Array.from({length:512},()=>({tile:new Tile(),attrib:0})));
@@ -105,10 +177,14 @@ function installFX(nes,rom,width,ratio=6) {
         out.tile.setScanline(y,lo,hi);
       }
     }
-    cpu.cycles+=512*(8*group+16+1); // sample reads, pattern bytes, palette
+    if(streaming){
+      if(nextTile!==32) throw Error("Incomplete FX tile stream");
+      cpu.cycles=Math.max(cpu.cycles,tileReady);
+    } else cpu.cycles+=512*tileCycles;
   }
   function start(){
     columnWrites = 0;
+    nextTile=tileReady=0;
     selectWidth();
     cpu.REG_PC=entry;cpu.REG_SP=255;cpu.cycles=0;
     while(cpu.REG_PC!==end){
