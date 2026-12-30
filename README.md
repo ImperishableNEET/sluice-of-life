@@ -6,6 +6,8 @@ Sluice of Life is an experimental first-person NES raycaster demo inspired by Do
 
 **[Play MMC3](https://imperishableneet.github.io/sluice-of-life/)** · **[Play MMC5](https://imperishableneet.github.io/sluice-of-life/?edition=mmc5)** · **[Download the NES ROM](release/sluice-of-life.nes)** · **[Watch the 28-second showcase](media/mirror-first.mp4)** · [Benchmark data](benchmarks/adaptive-final.json)
 
+**[Compare all 21 configurations](https://imperishableneet.github.io/sluice-of-life/gallery.html)** · **[Watch the all-build reel](media/all-builds.mp4)** · [Play paired FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=paired)
+
 Walk beneath a bridge, loop around and cross its deck, then use a working security mirror to spot a drone around a blind corner.
 
 [![Sluice of Life NES title screen](media/controls.png)](https://imperishableneet.github.io/sluice-of-life/)
@@ -19,6 +21,12 @@ The two bridge views share the same position and heading at different elevations
 | ![A figure with a human face reflected in the security mirror](media/security-mirror.png) | ![The open floodgate and the passage beyond](media/floodgate-open.png) |
 
 [Lift firing slot](media/lift-firing-slot.png)
+
+## Build gallery
+
+Choose a scene to compare the same view across the two NES cartridges, the tile packer simulation and 11 adaptive FX builds. The original FX renderer also has seven fixed-width settings from 32 to 256 columns. Each configuration has eight native 256×240 screenshots and a gameplay video with the original sound.
+
+[Compare the bridge deck](https://imperishableneet.github.io/sluice-of-life/gallery.html?scene=on-the-bridge) · [Compare the mirror](https://imperishableneet.github.io/sluice-of-life/gallery.html?scene=mirror-and-reflected-drone) · [Browse all builds on GitHub](media/builds/README.md)
 
 ## MMC5 edition
 
@@ -57,7 +65,11 @@ The eight-pose mean was **28.93 FPS**. The lowest rate rose from 17.27 at fixed 
 
 #### Paired ray processors
 
-[Play paired FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=paired) · [Watch the comparison](media/fx-paired.mp4) · [Benchmark data](benchmarks/fx-paired.json)
+[Play paired FX](https://imperishableneet.github.io/sluice-of-life/?edition=fx&columns=adaptive&detail=paired) · [Watch gameplay](media/builds/paired/gameplay.mp4) · [Watch the comparison](media/fx-paired.mp4) · [Benchmark data](benchmarks/fx-paired.json)
+
+| Spillway head | Bridge deck | Reflected drone |
+| --- | --- | --- |
+| ![Paired FX at the spillway head](media/builds/paired/spillway-head.png) | ![Paired FX facing west across the bridge](media/builds/paired/on-the-bridge.png) | ![Paired FX showing the reflected drone](media/builds/paired/mirror-and-reflected-drone.png) |
 
 The paired cartridge held **30.05 FPS with at least 96 rays** throughout the bridge crossing and spillway descent. Each processor runs at the same simulated 10.74 MHz as the single-processor build. The extra throughput comes from processing even and odd columns in parallel.
 
@@ -332,6 +344,8 @@ npm run capture
 ```
 
 The JSNES script follows the showcase route, checks the room mechanics, and records the eight stationary benchmark poses. It writes raw RGB video, 48 kHz stereo PCM, frame markers, and measurements to `capture/`. Allow roughly 400 MB for the raw capture. Set `SLUICE_ROM` to an absolute path to benchmark a different local build.
+
+To regenerate the gallery, install FFmpeg and the Python dependencies, then run `python src/gallery.py --capture`. This records the eight views and gameplay for each configuration and verifies the six lamps, exit and Retry. The temporary captures require about 7 GB. To export a single build, append its ID from the [gallery manifest](media/builds/gallery.json).
 
 For cycle-timed measurements, configure an NES controller on port 1 in Mesen 2.1.1 and run the headless Lua benchmark with the NTSC ROM.
 

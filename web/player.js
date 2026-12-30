@@ -44,8 +44,11 @@ const editionLink = document.querySelector(`[data-edition="${currentEdition}"]`)
 editionLink.setAttribute("aria-current", "page");
 if (enhanced) {
   const reel = document.querySelector("#reel");
-  if (fx) reel.hidden = true;
-  else {
+  if (fx) {
+    const id = variants.has(detail) ? detail : adaptiveFX ? "fx" : "fx-" + width;
+    reel.href = `media/builds/${id}/gameplay.mp4`;
+    reel.textContent = "Watch this build in action";
+  } else {
     reel.href = experiment ? "media/packer-simulation.mp4" : "media/mmc5.mp4";
     reel.textContent = experiment ? "Watch the tile packer reel" : "Watch the MMC5 reel";
   }

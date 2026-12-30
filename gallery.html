@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compare screenshots and gameplay from the NES and simulated cartridge editions of Sluice of Life.">
+  <title>Build gallery · Sluice of Life</title>
+  <link rel="stylesheet" href="web/player.css?v=controls3">
+  <link rel="stylesheet" href="web/gallery.css">
+  <script defer src="web/gallery.js"></script>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Sluice <span>of Life</span></h1>
+      <p>IMPERISHABLE_NEET, 2026 · Build gallery</p>
+    </header>
+    <div class="links">
+      <a href="./">Play MMC3</a>
+      <a href="media/all-builds.mp4">Watch all 21 configurations</a>
+      <a href="media/fx-paired.mp4">Watch the paired FX comparison</a>
+      <a href="https://github.com/ImperishableNEET/sluice-of-life">Source and benchmarks</a>
+    </div>
+    <div class="picker">
+      <label for="pose">Compare a scene</label>
+      <select id="pose" disabled></select>
+    </div>
+    <p id="status" role="status">Loading screenshots…</p>
+    <div id="builds"></div>
+    <noscript><a href="https://github.com/ImperishableNEET/sluice-of-life/tree/main/media/builds">Browse screenshots and videos on GitHub</a></noscript>
+  </main>
+</body>
+</html>

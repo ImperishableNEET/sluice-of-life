@@ -1,0 +1,30 @@
+.links, .picker, article .actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.picker { margin: 28px 0; }
+.picker label { font-weight: 700; }
+select {
+  max-width: 100%;
+  background: #17273a;
+  color: var(--fg);
+  font: inherit;
+  padding: .6rem;
+  border: 1px solid #44617a;
+  border-radius: 4px;
+}
+#status[hidden] { display: none; }
+#builds { display: grid; gap: 36px; }
+.group h2 { border-bottom: 1px solid var(--line); padding-bottom: 8px; margin-bottom: 16px; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr)); gap: 24px; }
+article img { width: 100%; height: auto; display: block; image-rendering: pixelated; }
+article h3 { font: 700 1rem/1.4 ui-monospace, Consolas, monospace; margin: 12px 0 6px; }
+article .actions { width: auto; font-size: .92rem; gap: 12px; }
+.actions a { padding: 6px 0; }
+@media (max-width: 700px) {
+  main { padding: 16px; }
+  .picker { margin: 20px 0; }
+  .grid { gap: 20px; }
+}

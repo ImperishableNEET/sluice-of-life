@@ -17,6 +17,7 @@ async function run() {
   const format=process.argv[3] || "full";
   assert(formats[format],"Expected full, classic, middle, adaptive, or final");
   const polished=format==="final";
+  const gallery=process.env.SLUICE_GALLERY==="1";
   const adaptive=format==="adaptive"||polished;
   const singleRenderer=format!=="full";
   const rom=fs.readFileSync(process.env.SLUICE_ROM || path.join(__dirname,formats[format]));
@@ -179,6 +180,13 @@ async function run() {
     for (const mode of singleRenderer?[0]:[0,1]) {
       if (state().cast!==mode) press(["SELECT","B"],(s)=>s.cast===mode,24);
       tick(adaptive?130:20);
+      if(gallery){
+        // Save the settled view before the next input, including the HUD.
+        const id=name.toLowerCase().replaceAll(" ","-");
+        fs.writeFileSync(path.join(folder,"pose-"+id+".ppm"),
+          Buffer.concat([Buffer.from("P6\n256 240\n255\n"),rgb]));
+        return;
+      }
       timings=[];
       tick(280);
       const samples=timings.slice(2,-2);
@@ -249,10 +257,10 @@ async function run() {
   mark("06-same-point-above",38);
   capture=false;
   profile("On the bridge");
-  if (polished) bridgeDistanceTest("Facing along the deck");
+  if (polished && !gallery) bridgeDistanceTest("Facing along the deck");
   rotate("LEFT",16);
   if (polished) {
-    bridgeDistanceTest("Looking down into the spillway");
+    if(!gallery) bridgeDistanceTest("Looking down into the spillway");
     const deck=state();
     assert.deepEqual([deck.x,deck.y,deck.heading],[below.x,below.y,below.heading]);
     assert.equal(deck.floor,72);
@@ -363,7 +371,7 @@ async function run() {
     checkGoals(63);
     assert(Object.values(foley).every(count=>count>0),JSON.stringify(foley));
   }
-  if (polished) {
+  if (polished && !gallery) {
     // Boot separately so title timing checks cannot change the benchmark poses.
     const logos = new Set();
     const prompts = new Set();
@@ -416,7 +424,9 @@ async function run() {
     move(s=>s.y>=88);
     descending=false;
     if (dynamic) {
-      assert.deepEqual(descent.map(v=>v.y),Array.from({length:16},(_,i)=>28+i*3));
+      // A view may finish just after input begins but before the first step.
+      const positions=descent.filter((v,i)=>i===0 || v.y!==descent[i-1].y);
+      assert.deepEqual(positions.map(v=>v.y),Array.from({length:16},(_,i)=>28+i*3));
     }
     press(polished?"A":"B",s=>s.gateTarget===12);
     until(s=>s.gate===12);
